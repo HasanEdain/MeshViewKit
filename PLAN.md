@@ -8,3 +8,13 @@ and an orientation gizmo, each state covered by a preview. **Status:** met; not 
 
 Done so far: the package builds, its tests run, and it is on GitHub (`meshviewkit-scaffold`, `f592bfd`). It reads ASCII and binary STL into `MeshV1` (`meshviewkit-mesh`, `218b8a7`). `MeshViewV1` shows it: drag to orbit, zoom buttons, Home and exact X, Y, Z views, a gizmo (`meshviewkit-view`, `f48e82d`).
 
+
+## Version 1.1 — Axes, grid and scale
+
+**Done when:** `MeshViewV1` can show, in the model's own coordinates, the X,
+Y and Z axes with arrows, a grid on the X/Y plane, and a ruler of ticks along
+the axes whose spacing follows the zoom, each shown or hidden and colored as
+the host says, each state covered by a preview. **Status:** open.
+
+- [ ] `decide-axes-extent` — how far the axes and the grid reach: to the edge of the view, or to the model's bounds rounded out to the ruler's spacing.
+- [ ] `meshviewkit-axes` — the axes, grid and ruler, drawn at the model's origin (moved and scaled with it, not at the view's centre), white by default; a reference aid, never framed: Fit frames the model alone, so axes far from it stay out of the shot. Units are OpenSCAD's, unnamed: no unit is shown. The ruler steps by powers of ten with the zoom: labelled ticks every 10 units at the start, every 1 or 0.1 zoomed in, every 100 or 1000 zoomed out, with unlabelled minor ticks a tenth of that between them; it steps when the minor ticks would come closer on screen than a named minimum. The grid follows the labelled spacing. Labels are placed on screen by projecting through `OrbitCamera`'s own math (unit-tested) and drawn over the view; a label that would overlap another is skipped. The host's choices arrive as one value type, `AxesStyleV1`.
