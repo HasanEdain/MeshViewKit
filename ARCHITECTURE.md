@@ -98,3 +98,32 @@ area (`MeshViewKitLog`).
   naming its part and band's material; `MeshScene.showAxes` gives it one
   transparent `UnlitMaterial` per part and band, drawn with depth, so the
   model hides what is behind it.
+
+## Ruler labels
+
+- `AxesLayout.labelAnchors` gives a `RulerLabelAnchor` (point, axis, text,
+  index, fade) for each labelled tick within reach and one "0" at the
+  origin, nearest the origin first. They come with the bars in
+  `AxesContent`, rebuilt only when `AxesInputs` changes.
+- Every frame, `LabelArrangement.arrange` places them for the camera:
+  - `LabelPlacement` puts a label a quarter turn clockwise on screen from
+    the way its axis points, so its side turns smoothly with the orbit and
+    never jumps across the axis.
+  - Each label takes the smallest step (1, 2, 5, 10, 20…, `steps`) at which
+    it clears the labels that step away on both sides (`localStep`), and
+    shows only if its index is a multiple. The step is local, so crowding
+    far out never thins labels near the viewer, and it is chosen from every
+    label, hidden or not, so the model never changes it.
+  - A label is dropped when the model hides its tick or covers any probe
+    of its frame (corners and middle, unprojected to the tick's depth):
+    hidden, never moved.
+  - `LabelLayout.kept` drops what still crowds across axes.
+- Whether the model hides a point is a ray cast (`OrbitCamera.occlusionRay`,
+  stopping `occlusionClearance` short so a tick on the model's surface
+  isn't hidden by it) against a collision shape `MeshScene` builds from the
+  model's triangles in the background; `occluderVersion` re-places the
+  labels when it lands. `OcclusionSpike` (run with `MESHVIEWKIT_SPIKES=1`)
+  measured 100 casts at 0.3 ms per frame at any size, and the shape at 1.8 s
+  with a longest main-thread stall of 50 ms for a million triangles.
+- `RulerLabels` only draws `PlacedLabel`s; one `NSFont` both measures and
+  draws, so a label fills exactly the frame it was tested in.

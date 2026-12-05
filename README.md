@@ -13,7 +13,11 @@ and reach to the edge of the view, so a model far from the origin shows
 none: Fit frames the model, never the axes. The ruler is labelled at a power
 of ten that suits the zoom (every 1, 10 or 100 units, say, as the model's
 size on screen calls for), stepping as you zoom, with minor ticks a tenth of
-that between; the grid follows it. No unit is shown: the units are the model's. Its build plan is in `PLAN.md`.
+that between; the grid follows it. No unit is shown: the units are the model's.
+Numbers sit beside the labelled ticks, always on the same side of their
+axis; where an axis recedes and they would crowd, they thin evenly (every
+second, then every fifth). The model hides the axes, the grid and any
+number it would cover. Its build plan is in `PLAN.md`.
 
 Used by SCADEditor, a native OpenSCAD editor, to show a render.
 
