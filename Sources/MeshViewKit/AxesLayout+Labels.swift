@@ -11,7 +11,7 @@ nonisolated extension AxesLayout {
         var ranked: [(rank: Int, anchor: RulerLabelAnchor)] = []
         if let band = AxesFade.band(distance: length(origin), reach: reach) {
             ranked.append((0, RulerLabelAnchor(point: origin, axis: Self.axisDirections[0], text: ruler.label(forMajorTick: 0),
-                                               opacity: AxesFade.opacity(band: band))))
+                                               index: 0, opacity: AxesFade.opacity(band: band))))
         }
         for axis in Self.axisDirections {
             guard let chord = chord(through: origin, along: axis),
@@ -23,7 +23,7 @@ nonisolated extension AxesLayout {
                 // `indices` keeps every index under 2⁵³, so `abs` can't overflow.
                 ranked.append((abs(index),
                                RulerLabelAnchor(point: point, axis: axis, text: ruler.label(forMajorTick: index),
-                                                opacity: AxesFade.opacity(band: band))))
+                                                index: index, opacity: AxesFade.opacity(band: band))))
             }
         }
         // Ranks tie across axes; the offset keeps the axes' order among equals.

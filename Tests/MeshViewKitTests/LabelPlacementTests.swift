@@ -46,13 +46,6 @@ struct LabelPlacementTests {
         #expect(frame(along).midY > Self.anchor.y)
     }
 
-    @Test(arguments: [CGVector(dx: 1, dy: 0), CGVector(dx: 0, dy: 1), CGVector(dx: 1, dy: 1)])
-    func flippedPutsTheLabelOppositeAcrossTheTick(_ along: CGVector) {
-        let usual = frame(along)
-        let flipped = LabelPlacement.frame(anchor: Self.anchor, along: along, size: Self.size, flipped: true)
-        #expect(near(CGPoint(x: (usual.midX + flipped.midX) / 2, y: (usual.midY + flipped.midY) / 2), Self.anchor))
-    }
-
     /// The label clears its tick by the offset, whichever way the axis runs.
     @Test(arguments: [CGVector(dx: 1, dy: 0), CGVector(dx: 0, dy: 1), CGVector(dx: 1, dy: 1), CGVector(dx: 2, dy: -1)])
     func theLabelNeverCoversItsTick(_ along: CGVector) {

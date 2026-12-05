@@ -10,6 +10,9 @@ nonisolated struct RulerLabelAnchor: Equatable {
     /// The unit direction of the label's axis, so the label can sit beside it.
     let axis: SIMD3<Double>
     let text: String
+    /// Which labelled tick it is, counted from the origin (0), so an axis
+    /// can label every second or fifth one evenly.
+    let index: Int
     /// Its fade band's opacity, so a label fades with its tick.
     let opacity: Double
 }
