@@ -1,8 +1,9 @@
-#if DEBUG
 import CoreGraphics
 import simd
 
 /// Meshes built in code for the previews, so each state has a model to show.
+/// Not limited to Debug: `#Preview` blocks compile in Release too, so a
+/// Debug-only type here broke every Release build of the kit and its hosts.
 nonisolated enum PreviewMeshes {
 
     /// A 20 × 10 × 6 box with a wedge beside it, so each axis looks different.
@@ -43,4 +44,3 @@ nonisolated enum PreviewMeshes {
                 TriangleV1(a, b, e), TriangleV1(d, f, c), TriangleV1(a, e, f), TriangleV1(a, f, d)]
     }
 }
-#endif

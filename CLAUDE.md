@@ -6,4 +6,6 @@
 
 ## Project-specific engineering
 
+@ENGINEERING_LOCAL.md
+
 ## Project-specific interaction
