@@ -53,6 +53,16 @@ area (`MeshViewKitLog`).
   from the zoom it began at (`OrbitCamera.zoom(from:magnifiedBy:)`, within
   `zoomRange`, leaving the angles to any drag); off, the gesture is masked
   out. Off by default, per the standard.
+- `OrbitCamera.target` is the point the camera looks at and turns about,
+  the origin (the model's centre) unless panned; turning and zooming keep
+  it, `centred` (Home, the axis views, Fit) clears it. With `allowsPan`,
+  `TrackpadPan` watches scroll events over the view through a local
+  `NSEvent` monitor (SwiftUI has no scroll gesture on macOS), taking only a
+  trackpad's precise, non-momentum deltas, and `panned(by:viewHeight:)`
+  moves the target so the content under the fingers moves as far as they do.
+  The axes' reach and fade are measured from the target (`AxesLayout.focus`),
+  snapped to whole camera distances in `AxesInputs` so short pans don't
+  rebuild them.
 
 ## Axes arithmetic
 
@@ -145,6 +155,3 @@ area (`MeshViewKitLog`).
   `view.shown`. A mesh replaced before it is drawn, or an empty one, is never
   reported. `MeshViewV1.showAxes` logs each rebuild as `view.axesBuilt`.
 
-## Planned
-
-- **Pan** — Tool: SwiftUI gestures over the `RealityView`, in-repo `OrbitCamera` math. Leaves: `meshviewkit-pan`.

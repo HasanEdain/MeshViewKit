@@ -48,6 +48,6 @@ Done so far: the standard allows pinch as a host's opt-in beside the zoom button
 **Done when:** a host can let a two-finger drag slide the view, through an
 option that is off by default, the view turning about wherever it was slid
 to, and Home and Fit bringing it back to the model's centre; each state is
-covered by a preview. **Status:** open.
+covered by a preview. **Status:** met.
 
-- [ ] `meshviewkit-pan` — a `MeshViewV1` option, off by default, by which a two-finger drag moves the point the camera turns about (its target), across the screen as the fingers move, at the model's scale; Home, the axis views and Fit put it back at the model's centre. As unit-tested `OrbitCamera` math. Checked by hand on a trackpad that a pinch and a one-finger drag never pan. Previews with it on and off.
+Done so far: [feature] `allowsPan` lets a two-finger trackpad drag slide the view, about a camera target that Home, the axis views and Fit recentre, off by default, checked by hand: one finger turns, a pinch zooms, and with it off a two-finger drag does nothing (`meshviewkit-pan`, `a6e5c79`).
