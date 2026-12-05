@@ -98,3 +98,36 @@ struct OrbitCameraTests {
         #expect(OrbitCamera.zoomRange.contains(zoom))
     }
 }
+
+/// A pinch zooms from the zoom it began at, within the zoom range, leaving
+/// the camera's angles to any drag.
+@Suite("Orbit camera — pinch")
+struct OrbitCameraPinchTests {
+
+    @Test func aPinchMagnifiesTheZoomItBeganAt() {
+        #expect(OrbitCamera.home.zoom(from: 2, magnifiedBy: 1.5).zoom == 3)
+        #expect(OrbitCamera.home.zoom(from: 2, magnifiedBy: 0.5).zoom == 1)
+    }
+
+    @Test func aMagnificationOfOneLeavesTheStartingZoom() {
+        #expect(OrbitCamera.home.zoom(from: 4, magnifiedBy: 1).zoom == 4)
+    }
+
+    /// The angles are the camera's own, not the pinch start's.
+    @Test func aPinchKeepsTheCurrentAngles() {
+        let turned = OrbitCamera(yaw: 1, pitch: -0.5, zoom: 1)
+        let pinched = turned.zoom(from: 1, magnifiedBy: 2)
+        #expect(pinched.yaw == 1 && pinched.pitch == -0.5 && pinched.zoom == 2)
+    }
+
+    @Test(arguments: [1e9, 1e-9])
+    func aPinchStaysInTheZoomRange(_ magnification: Double) {
+        #expect(OrbitCamera.zoomRange.contains(OrbitCamera.home.zoom(from: 1, magnifiedBy: magnification).zoom))
+    }
+
+    @Test(arguments: [0, -1, Double.nan, .infinity])
+    func aMagnificationThatIsntAPositiveNumberChangesNothing(_ magnification: Double) {
+        let camera = OrbitCamera(yaw: 0.3, pitch: 0.2, zoom: 1.7)
+        #expect(camera.zoom(from: 5, magnifiedBy: magnification) == camera)
+    }
+}

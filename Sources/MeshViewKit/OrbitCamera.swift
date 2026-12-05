@@ -70,6 +70,17 @@ nonisolated struct OrbitCamera: Equatable {
         return OrbitCamera(yaw: yaw - translation.x * Self.radiansPerPoint, pitch: pitch, zoom: zoom)
     }
 
+    /// The camera at `startZoom` magnified by a pinch's `magnification`
+    /// (1 at the pinch's start), kept within `zoomRange`; its angles are its
+    /// own, so a drag during the pinch still turns it. A magnification that
+    /// isn't a positive finite number changes nothing.
+    func zoom(from startZoom: Double, magnifiedBy magnification: Double) -> OrbitCamera {
+        guard magnification.isFinite, magnification > 0 else { return self }
+        var pinched = self
+        pinched.zoom = min(Self.zoomRange.upperBound, max(Self.zoomRange.lowerBound, startZoom * magnification))
+        return pinched
+    }
+
     /// The camera zoomed by `factor`, kept within `zoomRange`.
     func zoomed(by factor: Double) -> OrbitCamera {
         OrbitCamera(yaw: yaw, pitch: pitch, zoom: min(Self.zoomRange.upperBound, max(Self.zoomRange.lowerBound, zoom * factor)))
