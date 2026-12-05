@@ -85,6 +85,58 @@ struct LabelArrangementTests {
         #expect(Set(arrange(labels).map(\.text)) == ["0", "2", "4", "y1", "y2"])
     }
 
+    /// A ruler receding in perspective: roomy near the origin (31 points
+    /// apart), crowded beyond 4 (15 points). Near labels all show; far ones
+    /// thin to every second, and the crowding far out doesn't thin the near.
+    @Test func crowdingFarOutThinsOnlyTheFarLabels() {
+        let near = (1 ... 4).map { RulerLabelAnchor(point: Self.xAxis * (Double($0) * 0.25), axis: Self.xAxis, text: "\($0)", index: $0, opacity: 1) }
+        let far = (5 ... 10).map { RulerLabelAnchor(point: Self.xAxis * (1.0 + Double($0 - 4) * 0.12), axis: Self.xAxis, text: "\($0)", index: $0, opacity: 1) }
+        let origin = Self.label(0, on: Self.xAxis, spacing: 0)
+        #expect(arrange([origin] + near + far).map(\.text) == ["0", "1", "2", "3", "4", "6", "8", "10"])
+    }
+
+    /// The case in the owner's screenshots: a whole real ruler, seen low
+    /// from the side as there, with nothing in the way, labels every axis.
+    @Test @MainActor func aRealRulerLabelsEveryAxisWhenNothingHidesIt() {
+        let box = MeshV1(triangles: PreviewMeshes.box(min: .zero, max: SIMD3(20, 10, 6)))
+        let camera = OrbitCamera(yaw: 1.3, pitch: 0.15, zoom: 1)
+        let anchors = AxesInputs(mesh: box, zoom: camera.zoom, viewHeight: Self.viewSize.height, style: .standard).content.labels
+        let placed = Set(LabelArrangement.arrange(anchors, camera: camera, viewSize: Self.viewSize,
+                                                  measure: RulerLabels.size(of:), isHidden: { _ in false }).map(\.text))
+        for axis in AxesLayout.axisDirections {
+            let texts = Set(anchors.filter { $0.axis == axis && $0.index != 0 }.map(\.text))
+            #expect(!placed.isDisjoint(with: texts))
+        }
+    }
+
+    // MARK: The local step
+
+    private static let row: [Int: CGRect] = Dictionary(uniqueKeysWithValues: (0 ... 6).map {
+        ($0, CGRect(x: Double($0) * 19, y: 0, width: 20, height: 10))          // each crowds its neighbour, not the one past it
+    })
+
+    @Test func aCrowdedLabelStepsToTheNextClearSpacing() {
+        #expect(LabelArrangement.localStep(at: 4, frames: Self.row, upTo: 6) == 2)
+    }
+
+    @Test func aMissingNeighbourIsClear() {
+        let lone: [Int: CGRect] = [3: CGRect(x: 0, y: 0, width: 20, height: 10)]
+        #expect(LabelArrangement.localStep(at: 3, frames: lone, upTo: 3) == 1)
+    }
+
+    @Test func aLabelWithNoFrameHasNoStep() {
+        #expect(LabelArrangement.localStep(at: 9, frames: Self.row, upTo: 9) == nil)
+    }
+
+    /// Only a step that reaches past every stacked neighbour clears, and 1
+    /// is no multiple of it, so the label isn't shown.
+    @Test func aLabelStackedOnItsNeighboursIsNotShown() throws {
+        let stacked: [Int: CGRect] = Dictionary(uniqueKeysWithValues: (0 ... 3).map { ($0, CGRect(x: 0, y: 0, width: 20, height: 10)) })
+        let step = try #require(LabelArrangement.localStep(at: 1, frames: stacked, upTo: 1))
+        #expect(step == 5)
+        #expect(1 % step != 0)
+    }
+
     @Test func noLabelsPlaceNone() {
         #expect(arrange([]).isEmpty)
     }

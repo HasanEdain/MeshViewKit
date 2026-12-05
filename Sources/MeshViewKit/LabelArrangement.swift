@@ -1,10 +1,14 @@
 import CoreGraphics
 import simd
 
-/// Which ruler labels to draw this frame, and where. Each axis labels a
-/// steady step of its labelled ticks (every 1st, 2nd, 5th, 10th, 20th…),
-/// the smallest at which its labels and the origin's don't crowd, so the
-/// numbers read evenly. The step is chosen from where every label would
+/// Which ruler labels to draw this frame, and where. Each label finds its
+/// own step (1, 2, 5, 10, 20…): the smallest at which it stands clear of
+/// the labels that step away on either side, and it is shown only if its
+/// index is a multiple of it. Where an axis is roomy every label shows;
+/// where it recedes and crowds, every 2nd, then every 5th, so the numbers
+/// read evenly where they are, the way a ruler drawn in perspective does.
+/// Being local, the step near the viewer doesn't change when the far end
+/// of an axis crowds, and it is worked out from where every label would
 /// sit, hidden or not, so the model coming and going doesn't change it.
 /// Then a label is dropped when the model hides its tick or covers any of
 /// its text: labels never move off their side of the axis, and never sit
@@ -33,12 +37,16 @@ nonisolated enum LabelArrangement {
                 .map { CGVector(dx: $0.x - anchor.x, dy: $0.y - anchor.y) }
             return (order, label, LabelPlacement.frame(anchor: anchor, along: along, size: measure(label.text)))
         }
-        let origin = candidates.filter { $0.label.index == 0 }
-        var chosen = origin
+        let originFrame = candidates.first { $0.label.index == 0 }?.frame
+        var chosen = candidates.filter { $0.label.index == 0 }
         for axis in AxesLayout.axisDirections {
             let onAxis = candidates.filter { $0.label.index != 0 && $0.label.axis == axis }
-            guard let step = steadyStep(onAxis, beside: origin) else { continue }
-            chosen += onAxis.filter { $0.label.index % step == 0 }
+            var frames = Dictionary(onAxis.map { ($0.label.index, $0.frame) }, uniquingKeysWith: { first, _ in first })
+            frames[0] = originFrame
+            let farthest = onAxis.map { abs($0.label.index) }.max() ?? 1
+            chosen += onAxis.filter { candidate in
+                localStep(at: candidate.label.index, frames: frames, upTo: farthest).map { candidate.label.index % $0 == 0 } ?? false
+            }
         }
         let visible = chosen.sorted { $0.order < $1.order }.filter { candidate in
             !isHidden(candidate.label.point) && !covers(candidate, camera: camera, viewSize: viewSize, isHidden: isHidden)
@@ -47,13 +55,16 @@ nonisolated enum LabelArrangement {
         return LabelLayout.kept(placed.map(\.frame)).map { placed[$0] }
     }
 
-    /// The smallest step at which an axis's labels, with the origin's, all
-    /// stand clear of each other; `nil` when none does.
-    private static func steadyStep(_ onAxis: [Candidate], beside origin: [Candidate]) -> Int? {
-        let farthest = onAxis.map { abs($0.label.index) }.max() ?? 1
+    /// The smallest step at which the label at `index` stands clear of the
+    /// labels that step away on both sides (a side with no label there is
+    /// clear); `nil` when none does. `frames` maps an axis's indices, the
+    /// origin's 0 among them, to where their labels would sit.
+    static func localStep(at index: Int, frames: [Int: CGRect], upTo farthest: Int) -> Int? {
+        guard let own = frames[index] else { return nil }
         return steps(upTo: farthest).first { step in
-            let frames = (origin + onAxis.filter { $0.label.index % step == 0 }).map(\.frame)
-            return LabelLayout.kept(frames).count == frames.count
+            [index - step, index + step].allSatisfy { neighbour in
+                frames[neighbour].map { LabelLayout.kept([own, $0]).count == 2 } ?? true
+            }
         }
     }
 
