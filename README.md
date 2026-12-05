@@ -5,7 +5,15 @@ Release: GitHub Public
 A SwiftUI view of a 3D mesh for macOS, built on RealityKit: read an STL file
 (ASCII or binary) and look at it. Drag to orbit; zoom with buttons, not a
 pinch; Home and the X, Y and Z views bring it back square, and a small gizmo
-shows which way is which. Its build plan is in `PLAN.md`.
+shows which way is which.
+
+The axes, a grid on the X/Y plane and a ruler along the axes can be shown,
+each switched and colored by the host. They sit at the model's own origin
+and reach to the edge of the view, so a model far from the origin shows
+none: Fit frames the model, never the axes. The ruler is labelled every 10
+units to start and steps by powers of ten as you zoom (every 1 or 0.1
+closer, every 100 or 1000 further out), with minor ticks between; the grid
+follows it. No unit is shown: the units are the model's. Its build plan is in `PLAN.md`.
 
 Used by SCADEditor, a native OpenSCAD editor, to show a render.
 
