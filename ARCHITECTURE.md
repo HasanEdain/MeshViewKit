@@ -6,6 +6,9 @@ suffix (`MeshV1`); everything else is `internal`. Geometry is `Double`
 throughout and becomes `Float` only where RealityKit's `MeshDescriptor` is
 built.
 
+It supports macOS 15 and later, the first with `RealityView` on the Mac.
+A host's need for newer API raises the floor; nothing else does.
+
 Logging uses subsystem `com.npcdevelopment.meshviewkit`, one category per
 area (`MeshViewKitLog`).
 
