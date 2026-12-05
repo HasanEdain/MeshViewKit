@@ -49,6 +49,10 @@ area (`MeshViewKitLog`).
   (`ViewControls`) set Home, the axis views and the zoom. A new mesh keeps
   the camera. `OrientationGizmo` draws the world axes through the camera's
   right and up.
+- With `allowsPinchZoom`, a `MagnifyGesture` beside the drag sets the zoom
+  from the zoom it began at (`OrbitCamera.zoom(from:magnifiedBy:)`, within
+  `zoomRange`, leaving the angles to any drag); off, the gesture is masked
+  out. Off by default, per the standard.
 
 ## Axes arithmetic
 
@@ -143,4 +147,4 @@ area (`MeshViewKitLog`).
 
 ## Planned
 
-- **Pinch to zoom** — Tool: SwiftUI `MagnifyGesture`. Leaves: `meshviewkit-pinch`.
+- **Pan** — Tool: SwiftUI gestures over the `RealityView`, in-repo `OrbitCamera` math. Leaves: `meshviewkit-pan`.
