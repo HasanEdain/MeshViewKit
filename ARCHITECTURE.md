@@ -127,3 +127,7 @@ area (`MeshViewKitLog`).
   with a longest main-thread stall of 50 ms for a million triangles.
 - `RulerLabels` only draws `PlacedLabel`s; one `NSFont` both measures and
   draws, so a label fills exactly the frame it was tested in.
+
+## Planned
+
+- **Pinch to zoom** — Tool: SwiftUI `MagnifyGesture`. Leaves: `standard-pinch`, `meshviewkit-pinch`.
