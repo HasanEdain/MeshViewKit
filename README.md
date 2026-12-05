@@ -10,10 +10,10 @@ shows which way is which.
 The axes, with a ruler along them, and a grid on the X/Y plane can be
 shown, each switched and colored by the host. They sit at the model's own origin
 and reach to the edge of the view, so a model far from the origin shows
-none: Fit frames the model, never the axes. The ruler is labelled every 10
-units to start and steps by powers of ten as you zoom (every 1 or 0.1
-closer, every 100 or 1000 further out), with minor ticks between; the grid
-follows it. No unit is shown: the units are the model's. Its build plan is in `PLAN.md`.
+none: Fit frames the model, never the axes. The ruler is labelled at a power
+of ten that suits the zoom (every 1, 10 or 100 units, say, as the model's
+size on screen calls for), stepping as you zoom, with minor ticks a tenth of
+that between; the grid follows it. No unit is shown: the units are the model's. Its build plan is in `PLAN.md`.
 
 Used by SCADEditor, a native OpenSCAD editor, to show a render.
 
