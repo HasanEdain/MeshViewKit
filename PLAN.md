@@ -31,9 +31,9 @@ Done so far: a host hears when each new mesh first reaches the screen, and how l
 
 **Done when:** `STLReaderV1` reads ASCII STL at least ten times as fast as
 it did (11,180 triangles took 426 ms in SCADEditor), measured on OpenSCAD's
-own export, with every reading test still passing. **Status:** open.
+own export, with every reading test still passing. **Status:** met in an optimized build (19×); a debug build gains 3.3×.
 
-- [ ] `meshviewkit-ascii-speed` — `ASCIISTLParser` scans the file's UTF-8 bytes rather than splitting it into `Character` lines; measured before and after on a real export, the same mesh either way.
+Done so far: ASCII STL read by scanning its UTF-8 bytes, 170 ms to 9 optimized and 427 to 128 in a debug build for OpenSCAD's 11,180-triangle export, the same lines, numbers and fields as before (`meshviewkit-ascii-speed`, `4704a8b`).
 
 ## Milestone — Pinch to zoom
 

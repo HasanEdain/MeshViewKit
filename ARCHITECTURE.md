@@ -19,8 +19,12 @@ area (`MeshViewKitLog`).
 - `STLReaderV1` (public) tells the format with `STLFormat`: data whose length
   is exactly `BinarySTLLayout.length(triangleCount:)` is binary, anything
   else ASCII. `ASCIISTLParser` needs UTF-8 text starting with `solid` and
-  takes `vertex` lines three at a time, lines split on any newline (`\r\n`
-  is one `Character`); `BinarySTLParser` skips each stored normal. An empty
+  takes `vertex` lines three at a time. **`ASCIISTLScanner`** finds them in
+  the UTF-8 bytes, breaking lines where `Character.isNewline` would (`\r\n`
+  once) and splitting fields on spaces and tabs; a line with any non-ASCII
+  byte is split as text, so its fields are as `Character`s split them
+  (`ReadSpeedSpike`: 170 ms to 9, optimized, for 11,180 triangles).
+  `BinarySTLParser` skips each stored normal. An empty
   solid either way is an empty mesh. Every byte read goes through
   `Data.readUInt32LE(at:)`, which returns `nil` past the end.
 - Errors are typed (`throws(STLReadErrorV1)`); a non-finite vertex is an
