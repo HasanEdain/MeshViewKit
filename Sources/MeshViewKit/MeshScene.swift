@@ -18,8 +18,15 @@ final class MeshScene {
     /// Counts the collision shapes made, so whatever asks `hides` asks
     /// again once the model can answer.
     private(set) var occluderVersion = 0
+    /// Told when a new mesh first reaches the screen.
+    @ObservationIgnored var onShown: ((MeshShownV1) -> Void)?
+    /// The view's per-frame updates, kept for as long as the scene lives.
+    @ObservationIgnored var frameUpdates: EventSubscription?
+    /// A mesh built but not yet drawn: when its build began, how long it took.
+    @ObservationIgnored private var awaitingFrame: (started: ContinuousClock.Instant, build: Duration, triangles: Int)?
 
     private static let roughness: Float = 0.55
+    private static let clock = ContinuousClock()
 
     init() {
         camera.components.set(PerspectiveCameraComponent(near: Float(OrbitCamera.nearClip), fieldOfViewInDegrees: Float(OrbitCamera.fieldOfViewDegrees)))
@@ -30,7 +37,9 @@ final class MeshScene {
 
     /// Shows `mesh` in `color`, replacing what was shown; an empty mesh shows nothing.
     func show(_ mesh: MeshV1, color: NSColor) {
+        let started = Self.clock.now
         occluderTask?.cancel()
+        awaitingFrame = nil
         model?.removeFromParent()
         model = nil
         guard mesh.triangleCount > 0 else { return }
@@ -52,7 +61,19 @@ final class MeshScene {
         entity.position = SIMD3<Float>(placement.viewPoint(.zero))
         root.addChild(entity)
         model = entity
+        awaitingFrame = (started, Self.clock.now - started, mesh.triangleCount)
         occluderTask = Task { [weak self] in await self?.makeOccluder(for: entity, from: resource) }
+    }
+
+    /// Called on every scene update: the first after a new model was added
+    /// is the frame that draws it, so it is reported (and logged) once.
+    func frameUpdated() {
+        guard let awaiting = awaitingFrame else { return }
+        awaitingFrame = nil
+        let shown = MeshShownV1(triangleCount: awaiting.triangles, build: awaiting.build, firstFrame: Self.clock.now - awaiting.started)
+        let json = #"{"event": "view.shown", "v": 1, "triangles": \#(shown.triangleCount), "buildMs": \#(shown.build.milliseconds), "frameMs": \#(shown.firstFrame.milliseconds)}"#
+        MeshViewKitLog.view.notice("\(json, privacy: .public)")
+        onShown?(shown)
     }
 
     /// Gives `entity` a collision shape from its own triangles. Until it

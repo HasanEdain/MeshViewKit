@@ -6,12 +6,14 @@ import SwiftUI
 /// each axis points. There is no pinch: a magnify gesture on a 3D view
 /// moves it by accident. A new mesh keeps the view where it was. The axes,
 /// with a ruler that follows the zoom, and a grid on the X/Y plane sit at
-/// the model's origin, as `axesStyle` asks.
+/// the model's origin, as `axesStyle` asks. `onShown` hears when each new
+/// mesh first reaches the screen, and how long that took.
 public struct MeshViewV1: View {
 
     let mesh: MeshV1
     let color: Color
     let axesStyle: AxesStyleV1
+    let onShown: ((MeshShownV1) -> Void)?
 
     @State private var camera = OrbitCamera.home
     @State private var dragStart: OrbitCamera?
@@ -23,15 +25,18 @@ public struct MeshViewV1: View {
 
     private static let padding: CGFloat = 8
 
-    public init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard) {
-        self.init(mesh: mesh, color: color, axesStyle: axesStyle, camera: .home)
+    public init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard,
+                onShown: ((MeshShownV1) -> Void)? = nil) {
+        self.init(mesh: mesh, color: color, axesStyle: axesStyle, camera: .home, onShown: onShown)
     }
 
     /// Starts the camera at `camera`, so a preview can show a zoom.
-    init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard, camera: OrbitCamera) {
+    init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard, camera: OrbitCamera,
+         onShown: ((MeshShownV1) -> Void)? = nil) {
         self.mesh = mesh
         self.color = color
         self.axesStyle = axesStyle
+        self.onShown = onShown
         _camera = State(initialValue: camera)
     }
 
@@ -40,13 +45,14 @@ public struct MeshViewV1: View {
             content.camera = .virtual
             content.add(scene.root)
             content.add(scene.camera)
+            scene.frameUpdates = content.subscribe(to: SceneEvents.Update.self) { [scene] _ in scene.frameUpdated() }
             scene.place(camera)
         } update: { _ in
             scene.place(camera)
         }
         .gesture(orbit)
-        .onChange(of: mesh, initial: true) { scene.show(mesh, color: NSColor(color)) }
-        .onChange(of: color) { scene.show(mesh, color: NSColor(color)) }
+        .onChange(of: mesh, initial: true) { showMesh() }
+        .onChange(of: color) { showMesh() }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewSize = $0 }
         .onChange(of: axesInputs, initial: true) { showAxes() }
         .overlay { RulerLabels(labels: placedLabels, color: axesStyle.axesColor) }
@@ -71,10 +77,20 @@ public struct MeshViewV1: View {
                                         measure: RulerLabels.size(of:), isHidden: { scene.hides($0, from: camera) })
     }
 
+    private func showMesh() {
+        scene.onShown = onShown
+        scene.show(mesh, color: NSColor(color))
+    }
+
+    /// Rebuilds the axes and logs how long it took (`view.axesBuilt`).
     private func showAxes() {
+        let clock = ContinuousClock()
+        let started = clock.now
         let content = axesInputs.content
         scene.showAxes(content.segments, style: axesStyle)
         rulerLabels = content.labels
+        let json = #"{"event": "view.axesBuilt", "v": 1, "segments": \#(content.segments.count), "labels": \#(content.labels.count), "ms": \#((clock.now - started).milliseconds)}"#
+        MeshViewKitLog.view.notice("\(json, privacy: .public)")
     }
 
     private var orbit: some Gesture {
