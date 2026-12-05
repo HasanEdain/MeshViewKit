@@ -4,23 +4,28 @@ import SwiftUI
 /// A 3D view of a mesh. Drag to orbit; the buttons zoom (in, fit, out) and
 /// turn it to Home or to look along X, Y or Z, and a gizmo shows which way
 /// each axis points. There is no pinch: a magnify gesture on a 3D view
-/// moves it by accident. A new mesh keeps the view where it was.
+/// moves it by accident. A new mesh keeps the view where it was. The axes,
+/// with a ruler that follows the zoom, and a grid on the X/Y plane sit at
+/// the model's origin, as `axesStyle` asks.
 public struct MeshViewV1: View {
 
     let mesh: MeshV1
     let color: Color
+    let axesStyle: AxesStyleV1
 
     @State private var camera = OrbitCamera.home
     @State private var dragStart: OrbitCamera?
     @State private var scene = MeshScene()
+    @State private var viewHeight: Double = 0
 
     public static let defaultColor = Color(nsColor: .systemTeal)
 
     private static let padding: CGFloat = 8
 
-    public init(mesh: MeshV1, color: Color = Self.defaultColor) {
+    public init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard) {
         self.mesh = mesh
         self.color = color
+        self.axesStyle = axesStyle
     }
 
     public var body: some View {
@@ -35,6 +40,8 @@ public struct MeshViewV1: View {
         .gesture(orbit)
         .onChange(of: mesh, initial: true) { scene.show(mesh, color: NSColor(color)) }
         .onChange(of: color) { scene.show(mesh, color: NSColor(color)) }
+        .onGeometryChange(for: Double.self) { $0.size.height } action: { viewHeight = $0 }
+        .onChange(of: axesInputs, initial: true) { scene.showAxes(axesInputs.segments, style: axesStyle) }
         .overlay(alignment: .topTrailing) { ViewControls(camera: $camera).padding(Self.padding) }
         .overlay(alignment: .bottomTrailing) { OrientationGizmo(camera: camera).padding(Self.padding) }
         .overlay {
@@ -42,6 +49,10 @@ public struct MeshViewV1: View {
                 Text("No model").foregroundStyle(.secondary)
             }
         }
+    }
+
+    private var axesInputs: AxesInputs {
+        AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewHeight, style: axesStyle)
     }
 
     private var orbit: some Gesture {
@@ -61,6 +72,23 @@ public struct MeshViewV1: View {
 
 #Preview("A flat plate") {
     MeshViewV1(mesh: PreviewMeshes.plate, color: .orange).frame(width: 480, height: 360)
+}
+
+#Preview("Axes only") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, axesStyle: AxesStyleV1(showsGrid: false)).frame(width: 480, height: 360)
+}
+
+#Preview("Grid only") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, axesStyle: AxesStyleV1(showsAxes: false)).frame(width: 480, height: 360)
+}
+
+#Preview("Host colors") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, axesStyle: AxesStyleV1(axesColor: .yellow, gridColor: .gray))
+        .frame(width: 480, height: 360)
+}
+
+#Preview("No axes or grid") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, axesStyle: .hidden).frame(width: 480, height: 360)
 }
 
 #Preview("Empty") {
