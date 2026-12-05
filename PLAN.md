@@ -12,11 +12,11 @@ Done so far: the package builds, its tests run, and it is on GitHub (`meshviewki
 ## Milestone — Axes, grid and ruler
 
 **Done when:** `MeshViewV1` can show, in the model's own coordinates, the X,
-Y and Z axes with arrows and a ruler of ticks along them whose spacing follows
-the zoom, and a grid on the X/Y plane; the axes with their ruler, and the
-grid, each shown or hidden and colored as the host says, each state covered
-by a preview. **Status:** open.
+Y and Z axes, plain lines with no arrowheads, and a ruler of ticks along them
+whose spacing follows the zoom, and a grid on the X/Y plane; the axes with
+their ruler, and the grid, each shown or hidden and colored as the host says,
+each state covered by a preview. **Status:** open.
 
-Done so far: the axes and grid reach to the edge of the view (`decide-axes-extent`, `2421195`). The axes' arithmetic: the model's placement, projection to the screen, the ruler's power-of-ten step and its labels, and which labels fit (`axes-math`, `c3e33d7`).
-- [ ] `axes-geometry` — `AxesStyleV1` (public): the axes with their ruler, and the grid, each on or off and its color, white by default, passed to `MeshViewV1` with a default so hosts compile unchanged. The model and the axes share one parent carrying the model's transform, so the axes sit at the model's origin, moved and scaled with it, not at the view's centre; a reference aid, never framed: Fit frames the model alone. The axes with their arrows, the ticks, and the grid on X/Y at the labelled spacing from `axes-math` are thin quads drawn with depth, so the model hides what is behind it. They reach to the edge of the view, fading with distance by opacity bands: each line cut into segments, each segment one of a few transparent unlit materials chosen per face; no shader. The mesh is rebuilt when the zoom or the step changes, never per frame of an orbit.
-- [ ] `axes-labels` — the ruler's labels, placed by `axes-math`'s projection and drawn over the view, always on top, overlapping ones skipped; previews of every state: axes only, grid only, both, a host color, zoomed in, zoomed out, and a model far from the origin.
+Done so far: the axes and grid reach to the edge of the view (`decide-axes-extent`, `2421195`). The axes' arithmetic: the model's placement, projection to the screen, the ruler's power-of-ten step and its labels, and which labels fit (`axes-math`, `c3e33d7`). [feature] The axes, their ticks and the X/Y grid at the model's origin, fading to the view's edge and hidden behind the model, each switched and colored by the host through `AxesStyleV1` (`axes-geometry`, `59cfc1e`).
+
+- [ ] `axes-labels` — the ruler's labels, placed by `axes-math`'s projection and drawn over the view, always on top, overlapping ones skipped; previews of the states left: zoomed in, zoomed out, and a model far from the origin.

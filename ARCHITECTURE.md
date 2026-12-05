@@ -69,3 +69,32 @@ area (`MeshViewKitLog`).
 - Tested at every step threshold from 10⁻⁶ to 10⁶ and a sweep of zooms,
   bad zooms, labels at `Int.max` and `Int.min`, the near clip, an empty
   view and the overlap edges.
+
+## Axes and grid
+
+- `AxesStyleV1` (public) is the host's choice: axes (with their ticks) and
+  grid, each on or off and its color; `.standard` is both, white, and is
+  `MeshViewV1`'s default; `.hidden` is neither.
+- `AxesInputs` holds what the axes are built from: the model's placement
+  (none for an empty mesh, which shows no axes), the zoom, the view's
+  height and the style. The view rebuilds them only when it changes, so an
+  orbit never does.
+- `AxesLayout` places everything as `AxesSegment`s in view coordinates,
+  through `ModelPlacement` in `Double`; nothing sits under a transformed
+  parent, so `Float` is reached only at the mesh, with view-sized numbers.
+  The axes are plain lines, no arrowheads, through the model's origin. Ticks
+  lie across X and Y on the X/Y plane, and across Z along X, every minor
+  spacing, every tenth twice as long. Grid lines run every labelled spacing
+  on the model's X/Y plane, leaving out those under the axes. Widths and
+  tick lengths are in screen points at the target. Lines run as far as the
+  reach (`AxesFade.reachPerCameraDistance` camera distances from the
+  target), cut into pieces so each can fade. A tick or grid-line count over
+  `maximumLines`, or past exact `Double` integers, is skipped and logged.
+- `AxesFade` gives a piece its band by its middle's distance from the
+  target: opaque for the first third of the reach, then stepping down to
+  nothing at it. The grid's base opacity is lower than the axes'.
+- `AxesMesh` makes every segment a square bar (eight corners, twelve
+  triangles, wound outward as the model is) in one mesh, each triangle
+  naming its part and band's material; `MeshScene.showAxes` gives it one
+  transparent `UnlitMaterial` per part and band, drawn with depth, so the
+  model hides what is behind it.
