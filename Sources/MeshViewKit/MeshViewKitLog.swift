@@ -8,4 +8,7 @@ nonisolated enum MeshViewKitLog {
 
     /// Reading a mesh from a file.
     static let reading = Logger(subsystem: subsystem, category: "reading")
+
+    /// Showing a mesh.
+    static let view = Logger(subsystem: subsystem, category: "view")
 }
