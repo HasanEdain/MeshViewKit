@@ -29,6 +29,18 @@ area (`MeshViewKitLog`).
 - Tests read OpenSCAD 2026.10.31's own ASCII and binary export of one model
   (`Tests/MeshViewKitTests/Resources`) and check both give the same mesh.
 
-## Planned
+## Mesh view
 
-- **Mesh view** — Tool: RealityKit and SwiftUI. Leaves: `meshviewkit-view`.
+- `MeshViewV1` (public) shows a `MeshV1` in a `RealityView` with a virtual
+  camera. `MeshScene` holds the entities: the model, scaled by
+  `1 / fittingRadius` and centered, so every mesh sits in a unit sphere at
+  the origin, and a camera carrying a directional light. Corners carry their
+  face normal (`renderData`), so facets shade flat.
+- `OrbitCamera` is the camera as a value: `yaw` about Z, `pitch` clamped to
+  ±π/2, `zoom` (1 fits). Screen right is always level, so the view never
+  rolls; the X, Y and Z views are exact. Its math is unit-tested; the view
+  only applies it.
+- A drag turns the camera from where the drag began; buttons
+  (`ViewControls`) set Home, the axis views and the zoom. A new mesh keeps
+  the camera. `OrientationGizmo` draws the world axes through the camera's
+  right and up.
