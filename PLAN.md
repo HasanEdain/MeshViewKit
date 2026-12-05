@@ -41,5 +41,6 @@ Done so far: ASCII STL read by scanning its UTF-8 bytes, 170 ms to 9 optimized a
 option that is off by default, beside the zoom buttons it keeps; the
 standard allows it; each state is covered by a preview. **Status:** open.
 
-- [ ] `standard-pinch` — change `~Standards/Swift.md`'s "3D views zoom with explicit buttons, not pinch" to allow pinch as a host's opt-in, off by default and never in place of the buttons, keeping the reason (a magnify gesture can move a 3D view by accident) as what the opt-in must answer; this README's "not a pinch" changes with it.
+Done so far: the standard allows pinch as a host's opt-in beside the zoom buttons, after a hand check on a trackpad in `~Standards` (`standard-pinch`, `d492ebf`).
+
 - [ ] `meshviewkit-pinch` — a `MeshViewV1` option, off by default, that lets a pinch zoom the camera from the zoom it began at, kept within `zoomRange`, as unit-tested `OrbitCamera` math; the buttons stay. Checked by hand on a trackpad that an orbit drag or a two-finger scroll never zooms by accident. Previews with it on and off.

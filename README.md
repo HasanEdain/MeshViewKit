@@ -3,9 +3,11 @@
 Release: GitHub Public
 
 A SwiftUI view of a 3D mesh for macOS, built on RealityKit: read an STL file
-(ASCII or binary) and look at it. Drag to orbit; zoom with buttons, not a
-pinch; Home and the X, Y and Z views bring it back square, and a small gizmo
-shows which way is which.
+(ASCII or binary) and look at it. Drag to orbit; zoom with buttons, and,
+where the host turns it on, with a trackpad pinch beside them (off by
+default: a magnify gesture on a 3D view can move it by accident); Home and
+the X, Y and Z views bring it back square, and a small gizmo shows which way
+is which.
 
 The axes, with a ruler along them, and a grid on the X/Y plane can be
 shown, each switched and colored by the host. They sit at the model's own origin

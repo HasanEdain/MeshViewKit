@@ -143,4 +143,4 @@ area (`MeshViewKitLog`).
 
 ## Planned
 
-- **Pinch to zoom** — Tool: SwiftUI `MagnifyGesture`. Leaves: `standard-pinch`, `meshviewkit-pinch`.
+- **Pinch to zoom** — Tool: SwiftUI `MagnifyGesture`. Leaves: `meshviewkit-pinch`.
