@@ -17,15 +17,22 @@ public struct MeshViewV1: View {
     @State private var dragStart: OrbitCamera?
     @State private var scene = MeshScene()
     @State private var viewHeight: Double = 0
+    @State private var rulerLabels: [RulerLabelAnchor] = []
 
     public static let defaultColor = Color(nsColor: .systemTeal)
 
     private static let padding: CGFloat = 8
 
     public init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard) {
+        self.init(mesh: mesh, color: color, axesStyle: axesStyle, camera: .home)
+    }
+
+    /// Starts the camera at `camera`, so a preview can show a zoom.
+    init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard, camera: OrbitCamera) {
         self.mesh = mesh
         self.color = color
         self.axesStyle = axesStyle
+        _camera = State(initialValue: camera)
     }
 
     public var body: some View {
@@ -41,7 +48,8 @@ public struct MeshViewV1: View {
         .onChange(of: mesh, initial: true) { scene.show(mesh, color: NSColor(color)) }
         .onChange(of: color) { scene.show(mesh, color: NSColor(color)) }
         .onGeometryChange(for: Double.self) { $0.size.height } action: { viewHeight = $0 }
-        .onChange(of: axesInputs, initial: true) { scene.showAxes(axesInputs.segments, style: axesStyle) }
+        .onChange(of: axesInputs, initial: true) { showAxes() }
+        .overlay { RulerLabels(labels: rulerLabels, camera: camera, color: axesStyle.axesColor) }
         .overlay(alignment: .topTrailing) { ViewControls(camera: $camera).padding(Self.padding) }
         .overlay(alignment: .bottomTrailing) { OrientationGizmo(camera: camera).padding(Self.padding) }
         .overlay {
@@ -53,6 +61,12 @@ public struct MeshViewV1: View {
 
     private var axesInputs: AxesInputs {
         AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewHeight, style: axesStyle)
+    }
+
+    private func showAxes() {
+        let content = axesInputs.content
+        scene.showAxes(content.segments, style: axesStyle)
+        rulerLabels = content.labels
     }
 
     private var orbit: some Gesture {
@@ -89,6 +103,18 @@ public struct MeshViewV1: View {
 
 #Preview("No axes or grid") {
     MeshViewV1(mesh: PreviewMeshes.boxAndWedge, axesStyle: .hidden).frame(width: 480, height: 360)
+}
+
+#Preview("Zoomed in") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, camera: OrbitCamera.home.zoomed(by: 8)).frame(width: 480, height: 360)
+}
+
+#Preview("Zoomed out") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, camera: OrbitCamera.home.zoomed(by: 0.2)).frame(width: 480, height: 360)
+}
+
+#Preview("Far from the origin") {
+    MeshViewV1(mesh: PreviewMeshes.farFromOrigin).frame(width: 480, height: 360)
 }
 
 #Preview("Empty") {

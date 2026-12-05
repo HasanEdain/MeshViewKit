@@ -11,6 +11,15 @@ nonisolated enum PreviewMeshes {
     /// A thin plate, 40 × 30 × 1: a model much wider than it is tall.
     static let plate = MeshV1(triangles: box(min: SIMD3(0, 0, 0), max: SIMD3(40, 30, 1)))
 
+    /// A 20 × 10 × 6 box 300 units out on X and 200 on Y, on the X/Y plane:
+    /// at Fit its axes are far out of view, though the grid it sits on isn't.
+    static let farFromOrigin = MeshV1(triangles: box(min: SIMD3(300, 200, 0), max: SIMD3(320, 210, 6)))
+
+    /// The ruler's labels for `boxAndWedge` at the home zoom in a 360-point-tall view.
+    static func labels(zoom: Double = 1) -> [RulerLabelAnchor] {
+        AxesInputs(mesh: boxAndWedge, zoom: zoom, viewHeight: 360, style: .standard).content.labels
+    }
+
     static func box(min p: SIMD3<Double>, max q: SIMD3<Double>) -> [TriangleV1] {
         let c = (0 ..< 8).map { i in SIMD3(i & 1 == 0 ? p.x : q.x, i & 2 == 0 ? p.y : q.y, i & 4 == 0 ? p.z : q.z) }
         // Each face as two triangles, counter-clockwise seen from outside.

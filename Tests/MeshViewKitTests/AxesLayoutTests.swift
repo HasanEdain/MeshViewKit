@@ -138,7 +138,7 @@ struct AxesLayoutTests {
         var camera = OrbitCamera.home
         camera.zoom = 1
         #expect(AxesLayout(placement: ModelPlacement(huge), camera: camera, viewHeight: Self.viewHeight) == nil)
-        #expect(AxesInputs(mesh: huge, zoom: 1, viewHeight: Self.viewHeight, style: .standard).segments.isEmpty)
+        #expect(AxesInputs(mesh: huge, zoom: 1, viewHeight: Self.viewHeight, style: .standard).content.segments.isEmpty)
     }
 
     /// Far, but not too far to measure: the axes miss the view, and the

@@ -21,7 +21,7 @@ nonisolated struct AxesLayout {
     /// backstop, since the ruler's minimum spacing keeps real views far below.
     static let maximumLines = 2_000
 
-    private static let axisDirections: [SIMD3<Double>] = [SIMD3(1, 0, 0), SIMD3(0, 1, 0), SIMD3(0, 0, 1)]
+    static let axisDirections: [SIMD3<Double>] = [SIMD3(1, 0, 0), SIMD3(0, 1, 0), SIMD3(0, 0, 1)]
     /// The way each axis's ticks lie: X's and Y's across their axis on the
     /// X/Y plane, as on a ruler laid on the floor; Z's along X.
     private static let tickDirections: [SIMD3<Double>] = [SIMD3(0, 1, 0), SIMD3(1, 0, 0), SIMD3(1, 0, 0)]
@@ -49,7 +49,7 @@ nonisolated struct AxesLayout {
         (style.showsAxes ? axes + ticks : []) + (style.showsGrid ? grid(skippingOrigin: style.showsAxes) : [])
     }
 
-    private var origin: SIMD3<Double> {
+    var origin: SIMD3<Double> {
         placement.viewPoint(.zero)
     }
 
@@ -101,7 +101,7 @@ nonisolated struct AxesLayout {
     /// The stretch of the line through `point` along the unit `direction`
     /// that lies within the reach, as distances along it from `point`;
     /// `nil` when the line passes the reach by.
-    private func chord(through point: SIMD3<Double>, along direction: SIMD3<Double>) -> ClosedRange<Double>? {
+    func chord(through point: SIMD3<Double>, along direction: SIMD3<Double>) -> ClosedRange<Double>? {
         let nearest = -dot(point, direction)
         let clearance = length_squared(point + direction * nearest)
         guard clearance < reach * reach else { return nil }

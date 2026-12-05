@@ -17,11 +17,12 @@ nonisolated struct AxesInputs: Equatable {
         self.style = style
     }
 
-    /// The segments to draw; none before the view has a height.
-    var segments: [AxesSegment] {
-        guard let placement, viewHeight > 0 else { return [] }
+    /// The bars and labels to draw; none before the view has a height.
+    var content: AxesContent {
+        guard let placement, viewHeight > 0 else { return .none }
         var camera = OrbitCamera.home
         camera.zoom = zoom
-        return AxesLayout(placement: placement, camera: camera, viewHeight: viewHeight)?.segments(style) ?? []
+        guard let layout = AxesLayout(placement: placement, camera: camera, viewHeight: viewHeight) else { return .none }
+        return AxesContent(segments: layout.segments(style), labels: layout.labelAnchors(style))
     }
 }
