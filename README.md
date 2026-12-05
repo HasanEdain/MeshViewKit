@@ -31,11 +31,18 @@ why, in words that carry no path and none of the file's text.
 
 ## Log events
 
-Subsystem `com.npcdevelopment.meshviewkit`, category `reading`; one JSON
-object per message, as the hosts' logging format expects:
+Subsystem `com.npcdevelopment.meshviewkit`, categories `reading` and
+`view`; one JSON object per message, as the hosts' logging format expects:
 
 - `{"event": "reading.read", "v": 1, "format": "ascii" | "binary", "triangles": N}`
 - `{"event": "reading.failed", "v": 1, "reason": "<STLReadErrorV1 case>"}`
+- `{"event": "view.shown", "v": 1, "triangles": N, "buildMs": N, "frameMs": N}`:
+  a new mesh's first frame, `buildMs` making its model and `frameMs` from
+  then to the frame that draws it (RealityKit's start-up included, the first
+  time). A host hears the same through `MeshViewV1`'s `onShown`, as a
+  `MeshShownV1`.
+- `{"event": "view.axesBuilt", "v": 1, "segments": N, "labels": N, "ms": N}`:
+  the axes, grid and ruler rebuilt for a new model, zoom, size or style.
 
 ## Licence
 

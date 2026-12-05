@@ -128,6 +128,15 @@ area (`MeshViewKitLog`).
 - `RulerLabels` only draws `PlacedLabel`s; one `NSFont` both measures and
   draws, so a label fills exactly the frame it was tested in.
 
+## When the model is on screen
+
+- `MeshScene.show` times building the model and keeps it as awaiting its
+  frame; the `RealityView`'s `SceneEvents.Update` subscription calls
+  `frameUpdated`, which reports the first update after (the frame that draws
+  it) once, as a `MeshShownV1` to `MeshViewV1`'s `onShown`, and logs
+  `view.shown`. A mesh replaced before it is drawn, or an empty one, is never
+  reported. `MeshViewV1.showAxes` logs each rebuild as `view.axesBuilt`.
+
 ## Planned
 
 - **Pinch to zoom** — Tool: SwiftUI `MagnifyGesture`. Leaves: `standard-pinch`, `meshviewkit-pinch`.

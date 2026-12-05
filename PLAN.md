@@ -19,6 +19,14 @@ each state covered by a preview. **Status:** met.
 
 Done so far: the axes and grid reach to the edge of the view (`decide-axes-extent`, `2421195`). The axes' arithmetic: the model's placement, projection to the screen, the ruler's power-of-ten step and its labels, and which labels fit (`axes-math`, `c3e33d7`). [feature] The axes, their ticks and the X/Y grid at the model's origin, fading to the view's edge and hidden behind the model, each switched and colored by the host through `AxesStyleV1` (`axes-geometry`, `59cfc1e`). [feature] The ruler's numbers beside their axes, thinning evenly where the axis crowds and hidden where the model would cover them (`axes-labels`, `81c5e62`).
 
+## Milestone — When the model is on screen
+
+**Done when:** a host learns when each new mesh first reaches the screen,
+with how long building it took, through `MeshViewV1`, and the same is
+logged. **Status:** met.
+
+Done so far: a host hears when each new mesh first reaches the screen, and how long building it took, through `onShown`, logged as `view.shown`, with the axes' rebuilds as `view.axesBuilt` (`meshviewkit-shown`, `5c0bb04`).
+
 ## Milestone — Pinch to zoom
 
 **Done when:** a host can let a trackpad pinch zoom `MeshViewV1`, through an
