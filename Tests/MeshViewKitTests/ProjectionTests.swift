@@ -72,6 +72,31 @@ struct ProjectionTests {
         #expect(nearPoint.x > farPoint.x)
     }
 
+    // MARK: Back from the screen
+
+    @Test(arguments: [OrbitCamera.home, .alongX, .alongZ, OrbitCamera(yaw: 2, pitch: -1, zoom: 7)])
+    func unprojectingAProjectedPointGivesItBack(_ camera: OrbitCamera) throws {
+        let point = SIMD3(0.3, -0.2, 0.4)
+        let screen = try #require(camera.project(point, viewSize: Self.size))
+        let back = camera.unproject(screen, depth: camera.depth(of: point), viewSize: Self.size)
+        #expect(length(back - point) < Self.tolerance)
+    }
+
+    @Test func theCentreUnprojectsOntoTheLineOfSight() {
+        let camera = OrbitCamera.home
+        let point = camera.unproject(center, depth: 2, viewSize: Self.size)
+        #expect(length(point - (camera.position - camera.direction * 2)) < Self.tolerance)
+    }
+
+    @Test func theTargetIsAtTheCamerasDistance() {
+        #expect(abs(OrbitCamera.home.depth(of: .zero) - OrbitCamera.home.distance) < Self.tolerance)
+    }
+
+    @Test func anEmptyViewUnprojectsOntoTheLineOfSight() {
+        let camera = OrbitCamera.home
+        #expect(length(camera.unproject(CGPoint(x: 5, y: 5), depth: 1, viewSize: .zero) - (camera.position - camera.direction)) < Self.tolerance)
+    }
+
     // MARK: What isn't drawn
 
     @Test func aPointBehindTheCameraIsNotProjected() {

@@ -16,7 +16,7 @@ public struct MeshViewV1: View {
     @State private var camera = OrbitCamera.home
     @State private var dragStart: OrbitCamera?
     @State private var scene = MeshScene()
-    @State private var viewHeight: Double = 0
+    @State private var viewSize = CGSize.zero
     @State private var rulerLabels: [RulerLabelAnchor] = []
 
     public static let defaultColor = Color(nsColor: .systemTeal)
@@ -47,9 +47,9 @@ public struct MeshViewV1: View {
         .gesture(orbit)
         .onChange(of: mesh, initial: true) { scene.show(mesh, color: NSColor(color)) }
         .onChange(of: color) { scene.show(mesh, color: NSColor(color)) }
-        .onGeometryChange(for: Double.self) { $0.size.height } action: { viewHeight = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { viewSize = $0 }
         .onChange(of: axesInputs, initial: true) { showAxes() }
-        .overlay { RulerLabels(labels: visibleLabels, camera: camera, color: axesStyle.axesColor) }
+        .overlay { RulerLabels(labels: placedLabels, color: axesStyle.axesColor) }
         .overlay(alignment: .topTrailing) { ViewControls(camera: $camera).padding(Self.padding) }
         .overlay(alignment: .bottomTrailing) { OrientationGizmo(camera: camera).padding(Self.padding) }
         .overlay {
@@ -60,14 +60,15 @@ public struct MeshViewV1: View {
     }
 
     private var axesInputs: AxesInputs {
-        AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewHeight, style: axesStyle)
+        AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewSize.height, style: axesStyle)
     }
 
-    /// The labels the model doesn't hide, asked again whenever the camera
-    /// moves and once the model's collision shape lands.
-    private var visibleLabels: [RulerLabelAnchor] {
+    /// The labels to draw, clear of the model, placed again whenever the
+    /// camera moves and once the model's collision shape lands.
+    private var placedLabels: [PlacedLabel] {
         _ = scene.occluderVersion
-        return rulerLabels.filter { !scene.hides($0.point, from: camera) }
+        return LabelArrangement.arrange(rulerLabels, camera: camera, viewSize: viewSize,
+                                        measure: RulerLabels.size(of:), isHidden: { scene.hides($0, from: camera) })
     }
 
     private func showAxes() {

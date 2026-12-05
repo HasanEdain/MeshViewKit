@@ -1,4 +1,5 @@
 #if DEBUG
+import CoreGraphics
 import simd
 
 /// Meshes built in code for the previews, so each state has a model to show.
@@ -15,9 +16,16 @@ nonisolated enum PreviewMeshes {
     /// at Fit its axes are far out of view, though the grid it sits on isn't.
     static let farFromOrigin = MeshV1(triangles: box(min: SIMD3(300, 200, 0), max: SIMD3(320, 210, 6)))
 
-    /// The ruler's labels for `boxAndWedge` at the home zoom in a 360-point-tall view.
-    static func labels(zoom: Double = 1) -> [RulerLabelAnchor] {
-        AxesInputs(mesh: boxAndWedge, zoom: zoom, viewHeight: 360, style: .standard).content.labels
+    /// The view the label previews fill.
+    static let labelViewSize = CGSize(width: 480, height: 360)
+
+    /// The ruler's labels for `boxAndWedge`, placed for `camera` with
+    /// nothing hidden, as the overlay would draw them.
+    @MainActor
+    static func placedLabels(camera: OrbitCamera) -> [PlacedLabel] {
+        let anchors = AxesInputs(mesh: boxAndWedge, zoom: camera.zoom, viewHeight: labelViewSize.height, style: .standard).content.labels
+        return LabelArrangement.arrange(anchors, camera: camera, viewSize: labelViewSize,
+                                        measure: RulerLabels.size(of:), isHidden: { _ in false })
     }
 
     static func box(min p: SIMD3<Double>, max q: SIMD3<Double>) -> [TriangleV1] {

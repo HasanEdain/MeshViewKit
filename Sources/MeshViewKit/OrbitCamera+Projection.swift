@@ -22,12 +22,27 @@ nonisolated extension OrbitCamera {
         Self.focalLength(viewHeight: viewHeight) / distance
     }
 
+    /// How far in front of the camera `point` is, along its line of sight.
+    func depth(of point: SIMD3<Double>) -> Double {
+        dot(point - position, -direction)
+    }
+
+    /// The point, in view coordinates, `depth` in front of the camera that
+    /// appears at `screen` in a view of `size`: `project` run backwards.
+    func unproject(_ screen: CGPoint, depth: Double, viewSize: CGSize) -> SIMD3<Double> {
+        let focal = Self.focalLength(viewHeight: viewSize.height)
+        guard focal > 0 else { return position - direction * depth }
+        let across = (screen.x - viewSize.width / 2) / focal * depth
+        let upward = (viewSize.height / 2 - screen.y) / focal * depth
+        return position + right * across + up * upward - direction * depth
+    }
+
     /// Where `point`, in view coordinates, appears in a view of `size`:
     /// origin top left, y down. `nil` when it is nearer than `nearClip` or
     /// behind the camera, where it isn't drawn.
     func project(_ point: SIMD3<Double>, viewSize: CGSize) -> CGPoint? {
         let offset = point - position
-        let depth = dot(offset, -direction)
+        let depth = depth(of: point)
         guard depth >= Self.nearClip else { return nil }
         let focal = Self.focalLength(viewHeight: viewSize.height)
         return CGPoint(x: viewSize.width / 2 + dot(offset, right) / depth * focal,

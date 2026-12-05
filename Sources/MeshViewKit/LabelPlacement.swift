@@ -2,7 +2,8 @@ import CoreGraphics
 
 /// Where a ruler label goes on screen: beside its tick, off the axis, so
 /// the axis never runs through the text. It sits below an axis that runs
-/// across the screen and to the right of one that runs up it.
+/// across the screen and to the right of one that runs up it, or, flipped,
+/// on the other side.
 nonisolated enum LabelPlacement {
 
     /// The clear space between the tick and the label's nearest edge, in points.
@@ -12,9 +13,10 @@ nonisolated enum LabelPlacement {
 
     /// The frame of a label of `size` for a tick at `anchor`, whose axis runs
     /// on screen along `along`; `nil` or no length (an axis pointing at the
-    /// viewer) puts it below.
-    static func frame(anchor: CGPoint, along: CGVector?, size: CGSize) -> CGRect {
-        let side = sideways(along)
+    /// viewer) puts it below. `flipped` puts it on the other side.
+    static func frame(anchor: CGPoint, along: CGVector?, size: CGSize, flipped: Bool = false) -> CGRect {
+        let preferred = sideways(along)
+        let side = flipped ? CGVector(dx: -preferred.dx, dy: -preferred.dy) : preferred
         // Far enough out that the label's nearest edge clears the offset.
         let distance = offset + (abs(side.dx) * size.width + abs(side.dy) * size.height) / 2
         let center = CGPoint(x: anchor.x + side.dx * distance, y: anchor.y + side.dy * distance)
