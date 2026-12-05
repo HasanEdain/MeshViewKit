@@ -27,6 +27,14 @@ logged. **Status:** met.
 
 Done so far: a host hears when each new mesh first reaches the screen, and how long building it took, through `onShown`, logged as `view.shown`, with the axes' rebuilds as `view.axesBuilt` (`meshviewkit-shown`, `5c0bb04`).
 
+## Milestone — A faster ASCII reader
+
+**Done when:** `STLReaderV1` reads ASCII STL at least ten times as fast as
+it did (11,180 triangles took 426 ms in SCADEditor), measured on OpenSCAD's
+own export, with every reading test still passing. **Status:** open.
+
+- [ ] `meshviewkit-ascii-speed` — `ASCIISTLParser` scans the file's UTF-8 bytes rather than splitting it into `Character` lines; measured before and after on a real export, the same mesh either way.
+
 ## Milestone — Pinch to zoom
 
 **Done when:** a host can let a trackpad pinch zoom `MeshViewV1`, through an
