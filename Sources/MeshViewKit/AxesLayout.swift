@@ -30,8 +30,11 @@ nonisolated struct AxesLayout {
     let ruler: RulerScale
     /// Screen points per view unit at the camera's target.
     let pointsPerViewUnit: Double
-    /// How far from the target anything is drawn, in view units.
+    /// How far from `focus` anything is drawn, in view units.
     let reach: Double
+    /// Where the reach and the fade are measured from: the camera's target,
+    /// which panning moves off the view's origin.
+    let focus: SIMD3<Double>
 
     /// The layout at `camera`'s zoom; `nil` when the zoom gives no ruler.
     init?(placement: ModelPlacement, camera: OrbitCamera, viewHeight: Double) {
@@ -41,6 +44,7 @@ nonisolated struct AxesLayout {
         self.ruler = ruler
         self.pointsPerViewUnit = pointsPerViewUnit
         reach = camera.distance * AxesFade.reachPerCameraDistance
+        focus = camera.target
     }
 
     /// Everything `style` asks for. The grid leaves out its lines through
@@ -75,7 +79,7 @@ nonisolated struct AxesLayout {
         return indices.compactMap { index in
             guard index != 0 else { return nil }
             let center = origin + axis * (Double(index) * ruler.minor * placement.scale)
-            guard let band = AxesFade.band(distance: length(center), reach: reach) else { return nil }
+            guard let band = AxesFade.band(distance: length(center - focus), reach: reach) else { return nil }
             let half = viewLength(index % 10 == 0 ? Self.majorTickLength : Self.minorTickLength) / 2
             return AxesSegment(start: center - across * half, end: center + across * half,
                                width: viewLength(Self.tickWidth), part: .axes, band: band)
@@ -87,7 +91,7 @@ nonisolated struct AxesLayout {
     private func grid(skippingOrigin: Bool) -> [AxesSegment] {
         let families: [(across: SIMD3<Double>, along: SIMD3<Double>)] = [(SIMD3(1, 0, 0), SIMD3(0, 1, 0)), (SIMD3(0, 1, 0), SIMD3(1, 0, 0))]
         return families.flatMap { family -> [AxesSegment] in
-            let target = dot(placement.center, family.across)       // the target's model coordinate across the lines
+            let target = dot(placement.center + focus * placement.radius, family.across)   // the focus's model coordinate across the lines
             let half = reach * placement.radius
             guard let indices = Self.indices(from: target - half, to: target + half, spacing: ruler.major) else { return [] }
             return indices.flatMap { index -> [AxesSegment] in
@@ -99,11 +103,11 @@ nonisolated struct AxesLayout {
     }
 
     /// The stretch of the line through `point` along the unit `direction`
-    /// that lies within the reach, as distances along it from `point`;
-    /// `nil` when the line passes the reach by.
+    /// that lies within the reach of `focus`, as distances along it from
+    /// `point`; `nil` when the line passes the reach by.
     func chord(through point: SIMD3<Double>, along direction: SIMD3<Double>) -> ClosedRange<Double>? {
-        let nearest = -dot(point, direction)
-        let clearance = length_squared(point + direction * nearest)
+        let nearest = dot(focus - point, direction)
+        let clearance = length_squared(point + direction * nearest - focus)
         guard clearance < reach * reach else { return nil }
         let half = (reach * reach - clearance).squareRoot()
         return (nearest - half) ... (nearest + half)
@@ -117,7 +121,7 @@ nonisolated struct AxesLayout {
         return (0 ..< count).compactMap { piece in
             let start = point + direction * (chord.lowerBound + span * Double(piece) / Double(count))
             let end = point + direction * (chord.lowerBound + span * Double(piece + 1) / Double(count))
-            guard let band = AxesFade.band(distance: length((start + end) / 2), reach: reach) else { return nil }
+            guard let band = AxesFade.band(distance: length((start + end) / 2 - focus), reach: reach) else { return nil }
             return AxesSegment(start: start, end: end, width: width, part: part, band: band)
         }
     }

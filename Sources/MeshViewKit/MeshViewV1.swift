@@ -4,8 +4,9 @@ import SwiftUI
 /// A 3D view of a mesh. Drag to orbit; the buttons zoom (in, fit, out) and
 /// turn it to Home or to look along X, Y or Z, and a gizmo shows which way
 /// each axis points. A trackpad pinch zooms too when `allowsPinchZoom` is
-/// set; it is off unless the host turns it on, since a magnify gesture on a
-/// 3D view can move it by accident. A new mesh keeps the view where it was. The axes,
+/// set, and a two-finger drag slides the view when `allowsPan` is; both are
+/// off unless the host turns them on, since a gesture on a 3D view can move
+/// it by accident. Home, the axis views and Fit centre it again. A new mesh keeps the view where it was. The axes,
 /// with a ruler that follows the zoom, and a grid on the X/Y plane sit at
 /// the model's origin, as `axesStyle` asks. `onShown` hears when each new
 /// mesh first reaches the screen, and how long that took.
@@ -15,6 +16,7 @@ public struct MeshViewV1: View {
     let color: Color
     let axesStyle: AxesStyleV1
     let allowsPinchZoom: Bool
+    let allowsPan: Bool
     let onShown: ((MeshShownV1) -> Void)?
 
     @State private var camera = OrbitCamera.home
@@ -30,17 +32,19 @@ public struct MeshViewV1: View {
     private static let padding: CGFloat = 8
 
     public init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard,
-                allowsPinchZoom: Bool = false, onShown: ((MeshShownV1) -> Void)? = nil) {
-        self.init(mesh: mesh, color: color, axesStyle: axesStyle, camera: .home, allowsPinchZoom: allowsPinchZoom, onShown: onShown)
+                allowsPinchZoom: Bool = false, allowsPan: Bool = false, onShown: ((MeshShownV1) -> Void)? = nil) {
+        self.init(mesh: mesh, color: color, axesStyle: axesStyle, camera: .home, allowsPinchZoom: allowsPinchZoom,
+                  allowsPan: allowsPan, onShown: onShown)
     }
 
     /// Starts the camera at `camera`, so a preview can show a zoom.
     init(mesh: MeshV1, color: Color = Self.defaultColor, axesStyle: AxesStyleV1 = .standard, camera: OrbitCamera,
-         allowsPinchZoom: Bool = false, onShown: ((MeshShownV1) -> Void)? = nil) {
+         allowsPinchZoom: Bool = false, allowsPan: Bool = false, onShown: ((MeshShownV1) -> Void)? = nil) {
         self.mesh = mesh
         self.color = color
         self.axesStyle = axesStyle
         self.allowsPinchZoom = allowsPinchZoom
+        self.allowsPan = allowsPan
         self.onShown = onShown
         _camera = State(initialValue: camera)
     }
@@ -57,6 +61,11 @@ public struct MeshViewV1: View {
         }
         .gesture(orbit)
         .simultaneousGesture(pinch, including: allowsPinchZoom ? .all : .none)
+        .background {
+            if allowsPan {
+                TrackpadPan { camera = camera.panned(by: $0, viewHeight: viewSize.height) }
+            }
+        }
         .onChange(of: mesh, initial: true) { showMesh() }
         .onChange(of: color) { showMesh() }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { viewSize = $0 }
@@ -72,7 +81,7 @@ public struct MeshViewV1: View {
     }
 
     private var axesInputs: AxesInputs {
-        AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewSize.height, style: axesStyle)
+        AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewSize.height, style: axesStyle, target: camera.target)
     }
 
     /// The labels to draw, clear of the model, placed again whenever the
@@ -159,6 +168,10 @@ public struct MeshViewV1: View {
 
 #Preview("Pinch to zoom") {
     MeshViewV1(mesh: PreviewMeshes.boxAndWedge, allowsPinchZoom: true).frame(width: 480, height: 360)
+}
+
+#Preview("Pan") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, allowsPinchZoom: true, allowsPan: true).frame(width: 480, height: 360)
 }
 
 #Preview("Empty") {

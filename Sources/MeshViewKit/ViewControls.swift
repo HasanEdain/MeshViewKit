@@ -21,8 +21,8 @@ struct ViewControls: View {
             VStack(spacing: Self.spacing) {
                 Button("Zoom In", systemImage: "plus.magnifyingglass") { camera = camera.zoomed(by: OrbitCamera.zoomStep) }
                     .help("Zoom in")
-                Button("Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass") { camera.zoom = 1 }
-                    .help("Fit the model to the view")
+                Button("Fit", systemImage: "arrow.up.left.and.down.right.magnifyingglass") { camera = camera.centred; camera.zoom = 1 }
+                    .help("Fit the model to the view, centred")
                 Button("Zoom Out", systemImage: "minus.magnifyingglass") { camera = camera.zoomed(by: 1 / OrbitCamera.zoomStep) }
                     .help("Zoom out")
             }

@@ -9,7 +9,7 @@ nonisolated extension AxesLayout {
     func labelAnchors(_ style: AxesStyleV1) -> [RulerLabelAnchor] {
         guard style.showsAxes else { return [] }
         var ranked: [(rank: Int, anchor: RulerLabelAnchor)] = []
-        if let band = AxesFade.band(distance: length(origin), reach: reach) {
+        if let band = AxesFade.band(distance: length(origin - focus), reach: reach) {
             ranked.append((0, RulerLabelAnchor(point: origin, axis: Self.axisDirections[0], text: ruler.label(forMajorTick: 0),
                                                index: 0, opacity: AxesFade.opacity(band: band))))
         }
@@ -19,7 +19,7 @@ nonisolated extension AxesLayout {
                                              spacing: ruler.major) else { continue }
             for index in indices where index != 0 {
                 let point = origin + axis * (Double(index) * ruler.major * placement.scale)
-                guard let band = AxesFade.band(distance: length(point), reach: reach) else { continue }
+                guard let band = AxesFade.band(distance: length(point - focus), reach: reach) else { continue }
                 // `indices` keeps every index under 2⁵³, so `abs` can't overflow.
                 ranked.append((abs(index),
                                RulerLabelAnchor(point: point, axis: axis, text: ruler.label(forMajorTick: index),

@@ -13,6 +13,9 @@ nonisolated struct OrbitCamera: Equatable {
     var yaw: Double
     var pitch: Double
     var zoom: Double
+    /// The point the camera looks at and turns about, in view coordinates:
+    /// the model's centre (the origin) until a pan moves it.
+    var target = SIMD3<Double>.zero
 
     /// The vertical field of view.
     static let fieldOfViewDegrees: Double = 45
@@ -54,7 +57,7 @@ nonisolated struct OrbitCamera: Equatable {
     }
 
     var position: SIMD3<Double> {
-        direction * distance
+        target + direction * distance
     }
 
     /// The camera's orientation: RealityKit's camera looks down its own −Z
@@ -66,8 +69,10 @@ nonisolated struct OrbitCamera: Equatable {
     /// The camera turned by a drag of `translation` points from where it was:
     /// right turns the model right, down tips its top toward the viewer.
     func dragged(by translation: SIMD2<Double>) -> OrbitCamera {
-        let pitch = min(.pi / 2, max(-.pi / 2, pitch + translation.y * Self.radiansPerPoint))
-        return OrbitCamera(yaw: yaw - translation.x * Self.radiansPerPoint, pitch: pitch, zoom: zoom)
+        var turned = self
+        turned.pitch = min(.pi / 2, max(-.pi / 2, pitch + translation.y * Self.radiansPerPoint))
+        turned.yaw = yaw - translation.x * Self.radiansPerPoint
+        return turned
     }
 
     /// The camera at `startZoom` magnified by a pinch's `magnification`
@@ -83,6 +88,8 @@ nonisolated struct OrbitCamera: Equatable {
 
     /// The camera zoomed by `factor`, kept within `zoomRange`.
     func zoomed(by factor: Double) -> OrbitCamera {
-        OrbitCamera(yaw: yaw, pitch: pitch, zoom: min(Self.zoomRange.upperBound, max(Self.zoomRange.lowerBound, zoom * factor)))
+        var zoomed = self
+        zoomed.zoom = min(Self.zoomRange.upperBound, max(Self.zoomRange.lowerBound, zoom * factor))
+        return zoomed
     }
 }
