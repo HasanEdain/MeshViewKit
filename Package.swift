@@ -20,7 +20,8 @@ let package = Package(
         ),
         .testTarget(
             name: "MeshViewKitTests",
-            dependencies: ["MeshViewKit"]
+            dependencies: ["MeshViewKit"],
+            resources: [.copy("Resources")]
         ),
     ],
     swiftLanguageModes: [.v6]

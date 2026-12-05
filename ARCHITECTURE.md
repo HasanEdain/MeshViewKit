@@ -12,7 +12,23 @@ A host's need for newer API raises the floor; nothing else does.
 Logging uses subsystem `com.npcdevelopment.meshviewkit`, one category per
 area (`MeshViewKitLog`).
 
+## Mesh and STL reading
+
+- `MeshV1` holds `TriangleV1`s (three `SIMD3<Double>` vertices, normal from
+  the winding) and a `BoundingBoxV1` computed once at `init`.
+- `STLReaderV1` (public) tells the format with `STLFormat`: data whose length
+  is exactly `BinarySTLLayout.length(triangleCount:)` is binary, anything
+  else ASCII. `ASCIISTLParser` needs UTF-8 text starting with `solid` and
+  takes `vertex` lines three at a time, lines split on any newline (`\r\n`
+  is one `Character`); `BinarySTLParser` skips each stored normal. An empty
+  solid either way is an empty mesh. Every byte read goes through
+  `Data.readUInt32LE(at:)`, which returns `nil` past the end.
+- Errors are typed (`throws(STLReadErrorV1)`); a non-finite vertex is an
+  error, so a mesh's box is always finite. Both entry points log
+  `reading.read` or `reading.failed`.
+- Tests read OpenSCAD 2026.10.31's own ASCII and binary export of one model
+  (`Tests/MeshViewKitTests/Resources`) and check both give the same mesh.
+
 ## Planned
 
-- **Mesh and STL reading** — Tool: in-repo code, from Spru's importer. Leaves: `meshviewkit-mesh`.
 - **Mesh view** — Tool: RealityKit and SwiftUI. Leaves: `meshviewkit-view`.
