@@ -49,7 +49,7 @@ public struct MeshViewV1: View {
         .onChange(of: color) { scene.show(mesh, color: NSColor(color)) }
         .onGeometryChange(for: Double.self) { $0.size.height } action: { viewHeight = $0 }
         .onChange(of: axesInputs, initial: true) { showAxes() }
-        .overlay { RulerLabels(labels: rulerLabels, camera: camera, color: axesStyle.axesColor) }
+        .overlay { RulerLabels(labels: visibleLabels, camera: camera, color: axesStyle.axesColor) }
         .overlay(alignment: .topTrailing) { ViewControls(camera: $camera).padding(Self.padding) }
         .overlay(alignment: .bottomTrailing) { OrientationGizmo(camera: camera).padding(Self.padding) }
         .overlay {
@@ -61,6 +61,13 @@ public struct MeshViewV1: View {
 
     private var axesInputs: AxesInputs {
         AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewHeight, style: axesStyle)
+    }
+
+    /// The labels the model doesn't hide, asked again whenever the camera
+    /// moves and once the model's collision shape lands.
+    private var visibleLabels: [RulerLabelAnchor] {
+        _ = scene.occluderVersion
+        return rulerLabels.filter { !scene.hides($0.point, from: camera) }
     }
 
     private func showAxes() {

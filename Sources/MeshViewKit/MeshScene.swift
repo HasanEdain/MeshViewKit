@@ -3,14 +3,21 @@ import RealityKit
 
 /// The entities a `MeshViewV1` shows: the model, scaled into a unit sphere
 /// at the origin, its axes and grid, and a camera with a light that moves
-/// with it, so the side facing the viewer is always lit.
+/// with it, so the side facing the viewer is always lit. The model also
+/// gets a collision shape, built in the background, so the view can ask
+/// whether it hides a ruler label.
 @MainActor
+@Observable
 final class MeshScene {
 
-    let root = Entity()
-    let camera = Entity()
-    private var model: ModelEntity?
-    private var axes: ModelEntity?
+    @ObservationIgnored let root = Entity()
+    @ObservationIgnored let camera = Entity()
+    @ObservationIgnored private var model: ModelEntity?
+    @ObservationIgnored private var axes: ModelEntity?
+    @ObservationIgnored private var occluderTask: Task<Void, Never>?
+    /// Counts the collision shapes made, so whatever asks `hides` asks
+    /// again once the model can answer.
+    private(set) var occluderVersion = 0
 
     private static let roughness: Float = 0.55
 
@@ -23,6 +30,7 @@ final class MeshScene {
 
     /// Shows `mesh` in `color`, replacing what was shown; an empty mesh shows nothing.
     func show(_ mesh: MeshV1, color: NSColor) {
+        occluderTask?.cancel()
         model?.removeFromParent()
         model = nil
         guard mesh.triangleCount > 0 else { return }
@@ -44,6 +52,27 @@ final class MeshScene {
         entity.position = SIMD3<Float>(placement.viewPoint(.zero))
         root.addChild(entity)
         model = entity
+        occluderTask = Task { [weak self] in await self?.makeOccluder(for: entity, from: resource) }
+    }
+
+    /// Gives `entity` a collision shape from its own triangles. Until it
+    /// lands, nothing is hidden; a newer mesh's task replaces this one.
+    private func makeOccluder(for entity: ModelEntity, from resource: MeshResource) async {
+        do {
+            let shape = try await ShapeResource.generateStaticMesh(from: resource)
+            guard !Task.isCancelled, entity === model else { return }
+            entity.components.set(CollisionComponent(shapes: [shape]))
+            occluderVersion += 1
+        } catch {
+            MeshViewKitLog.view.error("the model's collision shape couldn't be made, so labels behind it show: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    /// Whether the model stands between the camera and `point`, in view
+    /// coordinates. Only the model has a collision shape, so only it hides.
+    func hides(_ point: SIMD3<Double>, from orbit: OrbitCamera) -> Bool {
+        guard let ray = orbit.occlusionRay(to: point), let scene = root.scene else { return false }
+        return !scene.raycast(from: SIMD3<Float>(ray.from), to: SIMD3<Float>(ray.to), query: .any, relativeTo: nil).isEmpty
     }
 
     /// Shows `segments` as the axes and grid, in `style`'s colors, replacing
