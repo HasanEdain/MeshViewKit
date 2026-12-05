@@ -14,7 +14,7 @@ final class MeshScene {
     private static let roughness: Float = 0.55
 
     init() {
-        camera.components.set(PerspectiveCameraComponent(fieldOfViewInDegrees: Float(OrbitCamera.fieldOfViewDegrees)))
+        camera.components.set(PerspectiveCameraComponent(near: Float(OrbitCamera.nearClip), fieldOfViewInDegrees: Float(OrbitCamera.fieldOfViewDegrees)))
         let light = DirectionalLight()
         light.light.intensity = 3_000
         camera.addChild(light)                       // a directional light shines down its own −Z, as the camera looks
@@ -38,9 +38,9 @@ final class MeshScene {
             return
         }
         let entity = ModelEntity(mesh: resource, materials: [SimpleMaterial(color: color, roughness: .float(Self.roughness), isMetallic: false)])
-        let scale = Float(1 / mesh.fittingRadius)
-        entity.scale = SIMD3(repeating: scale)
-        entity.position = -SIMD3<Float>(mesh.boundingBox.center) * scale
+        let placement = ModelPlacement(mesh)
+        entity.scale = SIMD3(repeating: Float(placement.scale))
+        entity.position = SIMD3<Float>(placement.viewPoint(.zero))
         root.addChild(entity)
         model = entity
     }
