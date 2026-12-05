@@ -7,8 +7,8 @@ A SwiftUI view of a 3D mesh for macOS, built on RealityKit: read an STL file
 pinch; Home and the X, Y and Z views bring it back square, and a small gizmo
 shows which way is which.
 
-The axes, a grid on the X/Y plane and a ruler along the axes can be shown,
-each switched and colored by the host. They sit at the model's own origin
+The axes, with a ruler along them, and a grid on the X/Y plane can be
+shown, each switched and colored by the host. They sit at the model's own origin
 and reach to the edge of the view, so a model far from the origin shows
 none: Fit frames the model, never the axes. The ruler is labelled every 10
 units to start and steps by powers of ten as you zoom (every 1 or 0.1
