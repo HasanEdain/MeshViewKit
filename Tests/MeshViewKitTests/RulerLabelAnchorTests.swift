@@ -74,7 +74,7 @@ struct RulerLabelAnchorTests {
     }
 
     @Test func theInputsCarryTheLabels() {
-        #expect(!AxesInputs(mesh: Self.box, zoom: 1, viewHeight: Self.viewHeight, style: .standard).content.labels.isEmpty)
-        #expect(AxesInputs(mesh: MeshV1(), zoom: 1, viewHeight: Self.viewHeight, style: .standard).content.labels.isEmpty)
+        #expect(!AxesInputs(mesh: Self.box, camera: .home, viewHeight: Self.viewHeight, style: .standard).content.labels.isEmpty)
+        #expect(AxesInputs(mesh: MeshV1(), camera: .home, viewHeight: Self.viewHeight, style: .standard).content.labels.isEmpty)
     }
 }

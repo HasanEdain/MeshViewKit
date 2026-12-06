@@ -4,8 +4,9 @@ import simd
 /// height, as segments in view coordinates. Positions go through
 /// `ModelPlacement` in `Double`, so a model far from its origin keeps its
 /// precision; they become `Float` only when the mesh is made (`AxesMesh`).
-/// Nothing here depends on the camera's angle, only on its zoom, so an
-/// orbit never rebuilds it.
+/// The camera's angle matters only where everything stops in front of the
+/// camera (`NearClipPlane`); `AxesInputs` rounds it, so an orbit rebuilds
+/// the layout only once it has turned a step.
 nonisolated struct AxesLayout {
 
     /// Widths and lengths on screen, in points, at the camera's target.
@@ -35,8 +36,10 @@ nonisolated struct AxesLayout {
     /// Where the reach and the fade are measured from: the camera's target,
     /// which panning moves off the view's origin.
     let focus: SIMD3<Double>
+    /// Where everything stops in front of the camera.
+    let nearClip: NearClipPlane
 
-    /// The layout at `camera`'s zoom; `nil` when the zoom gives no ruler.
+    /// The layout for `camera`; `nil` when the zoom gives no ruler.
     init?(placement: ModelPlacement, camera: OrbitCamera, viewHeight: Double) {
         let pointsPerViewUnit = camera.pointsPerViewUnit(viewHeight: viewHeight)
         guard let ruler = RulerScale(pointsPerUnit: pointsPerViewUnit * placement.scale) else { return nil }
@@ -45,12 +48,14 @@ nonisolated struct AxesLayout {
         self.pointsPerViewUnit = pointsPerViewUnit
         reach = camera.distance * AxesFade.reachPerCameraDistance
         focus = camera.target
+        nearClip = NearClipPlane(camera: camera)
     }
 
     /// Everything `style` asks for. The grid leaves out its lines through
-    /// the origin when the axes are drawn there.
+    /// the origin when the axes are drawn there. Each is cut at `nearClip`.
     func segments(_ style: AxesStyleV1) -> [AxesSegment] {
-        (style.showsAxes ? axes + ticks : []) + (style.showsGrid ? grid(skippingOrigin: style.showsAxes) : [])
+        let wanted = (style.showsAxes ? axes + ticks : []) + (style.showsGrid ? grid(skippingOrigin: style.showsAxes) : [])
+        return wanted.compactMap(nearClip.clipped)
     }
 
     var origin: SIMD3<Double> {

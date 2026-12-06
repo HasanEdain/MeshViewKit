@@ -81,7 +81,7 @@ public struct MeshViewV1: View {
     }
 
     private var axesInputs: AxesInputs {
-        AxesInputs(mesh: mesh, zoom: camera.zoom, viewHeight: viewSize.height, style: axesStyle, target: camera.target)
+        AxesInputs(mesh: mesh, camera: camera, viewHeight: viewSize.height, style: axesStyle)
     }
 
     /// The labels to draw, clear of the model, placed again whenever the
@@ -160,6 +160,10 @@ public struct MeshViewV1: View {
 
 #Preview("Zoomed out") {
     MeshViewV1(mesh: PreviewMeshes.boxAndWedge, camera: OrbitCamera.home.zoomed(by: 0.2)).frame(width: 480, height: 360)
+}
+
+#Preview("Looking down Z") {
+    MeshViewV1(mesh: PreviewMeshes.boxAndWedge, camera: .alongZ).frame(width: 480, height: 360)
 }
 
 #Preview("Far from the origin") {

@@ -100,7 +100,7 @@ struct LabelArrangementTests {
     @Test @MainActor func aRealRulerLabelsEveryAxisWhenNothingHidesIt() {
         let box = MeshV1(triangles: PreviewMeshes.box(min: .zero, max: SIMD3(20, 10, 6)))
         let camera = OrbitCamera(yaw: 1.3, pitch: 0.15, zoom: 1)
-        let anchors = AxesInputs(mesh: box, zoom: camera.zoom, viewHeight: Self.viewSize.height, style: .standard).content.labels
+        let anchors = AxesInputs(mesh: box, camera: camera, viewHeight: Self.viewSize.height, style: .standard).content.labels
         let placed = Set(LabelArrangement.arrange(anchors, camera: camera, viewSize: Self.viewSize,
                                                   measure: RulerLabels.size(of:), isHidden: { _ in false }).map(\.text))
         for axis in AxesLayout.axisDirections {

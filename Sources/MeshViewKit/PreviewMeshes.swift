@@ -24,7 +24,7 @@ nonisolated enum PreviewMeshes {
     /// nothing hidden, as the overlay would draw them.
     @MainActor
     static func placedLabels(camera: OrbitCamera) -> [PlacedLabel] {
-        let anchors = AxesInputs(mesh: boxAndWedge, zoom: camera.zoom, viewHeight: labelViewSize.height, style: .standard).content.labels
+        let anchors = AxesInputs(mesh: boxAndWedge, camera: camera, viewHeight: labelViewSize.height, style: .standard).content.labels
         return LabelArrangement.arrange(anchors, camera: camera, viewSize: labelViewSize,
                                         measure: RulerLabels.size(of:), isHidden: { _ in false })
     }

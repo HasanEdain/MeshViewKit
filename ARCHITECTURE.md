@@ -94,9 +94,10 @@ area (`MeshViewKitLog`).
   grid, each on or off and its color; `.standard` is both, white, and is
   `MeshViewV1`'s default; `.hidden` is neither.
 - `AxesInputs` holds what the axes are built from: the model's placement
-  (none for an empty mesh, which shows no axes), the zoom, the view's
-  height and the style. The view rebuilds them only when it changes, so an
-  orbit never does.
+  (none for an empty mesh, which shows no axes), the camera with its angles
+  rounded to `angleStep` (15°) and its target to whole camera distances,
+  the view's height and the style. The view rebuilds them only when it
+  changes, so an orbit rebuilds them once a step, not every frame.
 - `AxesLayout` places everything as `AxesSegment`s in view coordinates,
   through `ModelPlacement` in `Double`; nothing sits under a transformed
   parent, so `Float` is reached only at the mesh, with view-sized numbers.
@@ -106,7 +107,12 @@ area (`MeshViewKitLog`).
   on the model's X/Y plane, leaving out those under the axes. Widths and
   tick lengths are in screen points at the target. Lines run as far as the
   reach (`AxesFade.reachPerCameraDistance` camera distances from the
-  target), cut into pieces so each can fade. A tick or grid-line count over
+  target), cut into pieces so each can fade. Every piece and label stops at
+  `NearClipPlane`, half the camera's distance in front of it, so an axis
+  pointing at the viewer ends there instead of running past the lens, where
+  a bar sized for the target would fill the view. Rounding the camera's
+  angles moves it at most about a fifth of its distance, inside that
+  margin. A tick or grid-line count over
   `maximumLines`, or past exact `Double` integers, is skipped and logged.
 - `AxesFade` gives a piece its band by its middle's distance from the
   target: opaque for the first third of the reach, then stepping down to

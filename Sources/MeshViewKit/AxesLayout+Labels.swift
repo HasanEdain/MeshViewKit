@@ -5,7 +5,8 @@ nonisolated extension AxesLayout {
     /// The ruler's labels, one at each labelled tick within the reach and
     /// one "0" at the origin, in priority order: the origin, then outward
     /// by distance from it, so when labels crowd, those nearest the origin
-    /// stay. None unless `style` shows the axes.
+    /// stay. None unless `style` shows the axes, and none on the camera's
+    /// side of `nearClip`, where the ticks they name are cut away.
     func labelAnchors(_ style: AxesStyleV1) -> [RulerLabelAnchor] {
         guard style.showsAxes else { return [] }
         var ranked: [(rank: Int, anchor: RulerLabelAnchor)] = []
@@ -28,5 +29,6 @@ nonisolated extension AxesLayout {
         }
         // Ranks tie across axes; the offset keeps the axes' order among equals.
         return ranked.enumerated().sorted { ($0.element.rank, $0.offset) < ($1.element.rank, $1.offset) }.map(\.element.anchor)
+            .filter { nearClip.keeps($0.point) }
     }
 }

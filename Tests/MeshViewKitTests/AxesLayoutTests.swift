@@ -93,9 +93,14 @@ struct AxesLayoutTests {
         #expect(layout.segments(AxesStyleV1(showsAxes: false)).contains(where: throughOrigin))
     }
 
+    /// Ticks the near clip plane cuts short are left out.
     @Test func everyTenthTickIsLonger() throws {
         let layout = try layout()
-        let ticks = layout.segments(AxesStyleV1(showsGrid: false)).filter { !isWide($0, AxesLayout.axisWidth, in: layout) }
+        let clipDepth = OrbitCamera.home.distance * NearClipPlane.depthPerCameraDistance + Self.tolerance
+        let ticks = layout.segments(AxesStyleV1(showsGrid: false)).filter {
+            !isWide($0, AxesLayout.axisWidth, in: layout)
+                && OrbitCamera.home.depth(of: $0.start) > clipDepth && OrbitCamera.home.depth(of: $0.end) > clipDepth
+        }
         let lengths = Set(ticks.map { (length($0.end - $0.start) * layout.pointsPerViewUnit * 1e6).rounded() / 1e6 })
         #expect(lengths == Set([AxesLayout.minorTickLength, AxesLayout.majorTickLength]))
     }
@@ -138,7 +143,7 @@ struct AxesLayoutTests {
         var camera = OrbitCamera.home
         camera.zoom = 1
         #expect(AxesLayout(placement: ModelPlacement(huge), camera: camera, viewHeight: Self.viewHeight) == nil)
-        #expect(AxesInputs(mesh: huge, zoom: 1, viewHeight: Self.viewHeight, style: .standard).content.segments.isEmpty)
+        #expect(AxesInputs(mesh: huge, camera: .home, viewHeight: Self.viewHeight, style: .standard).content.segments.isEmpty)
     }
 
     /// Far, but not too far to measure: the axes miss the view, and the

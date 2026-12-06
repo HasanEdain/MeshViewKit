@@ -69,21 +69,27 @@ struct AxesPanTests {
 
     private static let box = MeshV1(triangles: PreviewMeshes.box(min: .zero, max: SIMD3(20, 10, 6)))
 
+    private func inputs(target: SIMD3<Double>) -> AxesInputs {
+        var camera = OrbitCamera.home
+        camera.target = target
+        return AxesInputs(mesh: Self.box, camera: camera, viewHeight: 360, style: .standard)
+    }
+
     @Test func aShortPanDoesntChangeTheAxesInputs() {
-        let still = AxesInputs(mesh: Self.box, zoom: 1, viewHeight: 360, style: .standard)
-        let nudged = AxesInputs(mesh: Self.box, zoom: 1, viewHeight: 360, style: .standard, target: SIMD3(0.1, 0, 0))
+        let still = AxesInputs(mesh: Self.box, camera: .home, viewHeight: 360, style: .standard)
+        let nudged = inputs(target: SIMD3(0.1, 0, 0))
         #expect(still == nudged)
     }
 
     @Test func aLongPanMovesTheFocus() {
         let distance = OrbitCamera.home.distance
-        let moved = AxesInputs(mesh: Self.box, zoom: 1, viewHeight: 360, style: .standard, target: SIMD3(distance * 2, 0, 0))
+        let moved = inputs(target: SIMD3(distance * 2, 0, 0))
         #expect(moved.focus.x == distance * 2)
     }
 
     @Test(arguments: [SIMD3<Double>(.nan, 0, 0), SIMD3(.infinity, 0, 0)])
     func aTargetThatIsntANumberFocusesTheCentre(_ target: SIMD3<Double>) {
-        #expect(AxesInputs(mesh: Self.box, zoom: 1, viewHeight: 360, style: .standard, target: target).focus == .zero)
+        #expect(inputs(target: target).focus == .zero)
     }
 
     /// Far along X, the X axis still reaches the view: its pieces lie within

@@ -12,7 +12,9 @@ centred, and a small gizmo shows which way is which.
 The axes, with a ruler along them, and a grid on the X/Y plane can be
 shown, each switched and colored by the host. They sit at the model's own origin
 and reach to the edge of the view, so a model far from the origin shows
-none: Fit frames the model, never the axes. The ruler is labelled at a power
+none: Fit frames the model, never the axes. They stop short of the camera,
+so an axis pointing straight at you, as Z does seen from above, shows as a
+point at the origin. The ruler is labelled at a power
 of ten that suits the zoom (every 1, 10 or 100 units, say, as the model's
 size on screen calls for), stepping as you zoom, with minor ticks a tenth of
 that between; the grid follows it. No unit is shown: the units are the model's.
