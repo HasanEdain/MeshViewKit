@@ -59,9 +59,8 @@ axis pointing at the viewer (the Z view, say) shows as a line ending in a
 point, not a slab across the model; each state is covered by a preview.
 **Status:** open.
 
-Done so far: [feature] the axes, ticks, grid and labels stop at a plane half the camera's distance in front of it, so an axis pointing at the viewer ends in a point at the origin; the camera's angles round to 15° for the rebuild (`axes-near-clip`, `1f1bce0`).
+Done so far: [feature] the axes, ticks, grid and labels stop at a plane half the camera's distance in front of it, so an axis pointing at the viewer ends in a point at the origin; the camera's angles round to 15° for the rebuild (`axes-near-clip`, `1f1bce0`). Checked by eye in SCADEditor: the Z axis is cut cleanly at every zoom (`axes-near-clip-check`, `1f1bce0`).
 
-- [ ] `axes-near-clip-check` — by eye in SCADEditor: the Z view of the
-  40 mm dodecahedron shows no slab, and an orbit shows nothing odd near
-  the camera as it crosses the 15° steps. Tune
+- [ ] `axes-orbit-check` — by eye in SCADEditor: an orbit shows nothing
+  odd near the camera as it crosses the 15° steps. Tune
   `NearClipPlane.depthPerCameraDistance` or `AxesInputs.angleStep` if not.
