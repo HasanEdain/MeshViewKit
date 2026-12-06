@@ -57,10 +57,6 @@ Done so far: [feature] `allowsPan` lets a two-finger trackpad drag slide the vie
 **Done when:** no axis, tick or grid line is drawn near the camera, so an
 axis pointing at the viewer (the Z view, say) shows as a line ending in a
 point, not a slab across the model; each state is covered by a preview.
-**Status:** open.
+**Status:** met.
 
-Done so far: [feature] the axes, ticks, grid and labels stop at a plane half the camera's distance in front of it, so an axis pointing at the viewer ends in a point at the origin; the camera's angles round to 15° for the rebuild (`axes-near-clip`, `1f1bce0`). Checked by eye in SCADEditor: the Z axis is cut cleanly at every zoom (`axes-near-clip-check`, `1f1bce0`).
-
-- [ ] `axes-orbit-check` — by eye in SCADEditor: an orbit shows nothing
-  odd near the camera as it crosses the 15° steps. Tune
-  `NearClipPlane.depthPerCameraDistance` or `AxesInputs.angleStep` if not.
+Done so far: [feature] the axes, ticks, grid and labels stop at a plane half the camera's distance in front of it, so an axis pointing at the viewer ends in a point at the origin; the camera's angles round to 15° for the rebuild (`axes-near-clip`, `1f1bce0`). Checked by eye in SCADEditor: the Z axis is cut cleanly at every zoom (`axes-near-clip-check`, `1f1bce0`), and an orbit shows nothing odd as it crosses the steps (`axes-orbit-check`, `1f1bce0`).
