@@ -59,13 +59,9 @@ axis pointing at the viewer (the Z view, say) shows as a line ending in a
 point, not a slab across the model; each state is covered by a preview.
 **Status:** open.
 
-- [ ] `axes-near-clip` — cut every axis, tick and grid piece at a plane a
-  fraction of the camera distance in front of the camera (about half; the
-  number is checked by eye on the Z view). Today the axes reach three camera
-  distances from the target, pass right by the camera, and stay opaque up to
-  the near clip, so a tick or the bar beside the lens fills the view
-  (SCADEditor, Z view of a 40 mm dodecahedron). The layout then depends on
-  the camera's direction, so round it the way `AxesInputs` rounds the
-  target, so the layout rebuilds only when the direction moves a step. Tests:
-  a segment wholly behind the plane, crossing it, wholly in front, and the
-  view straight down each axis.
+Done so far: [feature] the axes, ticks, grid and labels stop at a plane half the camera's distance in front of it, so an axis pointing at the viewer ends in a point at the origin; the camera's angles round to 15° for the rebuild (`axes-near-clip`, `1f1bce0`).
+
+- [ ] `axes-near-clip-check` — by eye in SCADEditor: the Z view of the
+  40 mm dodecahedron shows no slab, and an orbit shows nothing odd near
+  the camera as it crosses the 15° steps. Tune
+  `NearClipPlane.depthPerCameraDistance` or `AxesInputs.angleStep` if not.
