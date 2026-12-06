@@ -51,3 +51,21 @@ to, and Home and Fit bringing it back to the model's centre; each state is
 covered by a preview. **Status:** met.
 
 Done so far: [feature] `allowsPan` lets a two-finger trackpad drag slide the view, about a camera target that Home, the axis views and Fit recentre, off by default, checked by hand: one finger turns, a pinch zooms, and with it off a two-finger drag does nothing (`meshviewkit-pan`, `a6e5c79`).
+
+## Milestone — Axes clear of the camera
+
+**Done when:** no axis, tick or grid line is drawn near the camera, so an
+axis pointing at the viewer (the Z view, say) shows as a line ending in a
+point, not a slab across the model; each state is covered by a preview.
+**Status:** open.
+
+- [ ] `axes-near-clip` — cut every axis, tick and grid piece at a plane a
+  fraction of the camera distance in front of the camera (about half; the
+  number is checked by eye on the Z view). Today the axes reach three camera
+  distances from the target, pass right by the camera, and stay opaque up to
+  the near clip, so a tick or the bar beside the lens fills the view
+  (SCADEditor, Z view of a 40 mm dodecahedron). The layout then depends on
+  the camera's direction, so round it the way `AxesInputs` rounds the
+  target, so the layout rebuilds only when the direction moves a step. Tests:
+  a segment wholly behind the plane, crossing it, wholly in front, and the
+  view straight down each axis.
